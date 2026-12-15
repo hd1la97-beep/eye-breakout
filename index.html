@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>IRIS BREAKER v2.0 — 眼神控制敲磚塊</title>
+  <title>IRIS BREAKER v3.0 — 眼神控制敲磚塊</title>
   <style>
     :root {
       --bg: #070b14;
@@ -35,10 +35,10 @@
     .app-shell {
       max-width: 1220px;
       margin: 0 auto;
-      padding: max(10px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+      padding: max(8px, env(safe-area-inset-top)) 10px max(22px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     /* 頂部資訊列 */
@@ -47,8 +47,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
+      gap: 8px;
+      padding: 9px 12px;
       background: var(--panel);
       border: 1px solid var(--panel-border);
       border-radius: 14px;
@@ -57,59 +57,58 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .brand-dot {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 10px var(--accent);
     }
 
     .brand h1 {
-      font-size: 1.05rem;
-      letter-spacing: 0.05em;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
     }
 
     .version-tag {
       font-size: 0.68rem;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.2);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
       font-weight: 700;
     }
 
     .hud-stats {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .stat-pill {
       background: rgba(2, 6, 23, 0.78);
       border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 10px;
-      padding: 5px 10px;
+      border-radius: 9px;
+      padding: 4px 9px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .stat-pill .label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
     }
 
     .stat-pill .value {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #f8fafc;
       font-variant-numeric: tabular-nums;
@@ -122,7 +121,7 @@
 
     .top-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       flex-wrap: wrap;
     }
@@ -133,25 +132,31 @@
       cursor: pointer;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.88rem;
-      padding: 9px 14px;
+      font-size: 0.84rem;
+      padding: 8px 12px;
       color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
       transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
     }
 
     .btn:active:not(:disabled) {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .btn:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
     .btn-primary {
       background: linear-gradient(135deg, #0ea5e9, #6366f1);
       box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35);
+    }
+
+    .btn-accent {
+      background: rgba(14, 165, 233, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
     }
 
     .btn-secondary {
@@ -162,17 +167,17 @@
     .btn-icon {
       background: rgba(30, 41, 59, 0.9);
       border: 1px solid rgba(148, 163, 184, 0.28);
-      padding: 8px 11px;
-      font-size: 0.95rem;
+      padding: 8px 10px;
+      font-size: 0.9rem;
     }
 
     .btn-lg {
       width: 100%;
       padding: 13px 20px;
-      font-size: 1.02rem;
+      font-size: 1rem;
     }
 
-    /* 快速啟動條（隨時確保畫面上一定有可點的啟動按鈕） */
+    /* 快速啟動條 */
     .quick-launch-bar {
       display: flex;
       align-items: center;
@@ -189,15 +194,40 @@
     }
 
     .quick-launch-bar span {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #e0f2fe;
+    }
+
+    /* 提示吐司（置中成功等即時回饋） */
+    .toast {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(15, 23, 42, 0.96);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* 主版面 */
     .main-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 14px;
+      gap: 12px;
       align-items: start;
     }
 
@@ -235,17 +265,27 @@
     .gaze-track {
       position: relative;
       flex: 1;
-      height: 8px;
+      height: 10px;
       border-radius: 999px;
       background: rgba(30, 41, 59, 0.92);
       border: 1px solid rgba(56, 189, 248, 0.22);
     }
 
+    .gaze-center-mark {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(148, 163, 184, 0.45);
+      transform: translateX(-50%);
+    }
+
     .gaze-dot {
       position: absolute;
       top: 50%;
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       transform: translate(-50%, -50%);
       background: radial-gradient(circle, #e0f2fe 0%, var(--accent) 65%);
@@ -257,7 +297,7 @@
     .side-panel {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .card {
@@ -271,14 +311,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       color: #f1f5f9;
     }
 
     .badge {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       padding: 3px 8px;
       border-radius: 999px;
       font-weight: 700;
@@ -288,11 +328,17 @@
     .badge-ok { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
     .badge-warn { background: rgba(245, 158, 11, 0.24); color: #fbbf24; }
 
+    .camera-compact-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .video-box {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      max-height: 220px;
+      max-height: 200px;
       background: #020617;
       border-radius: 10px;
       overflow: hidden;
@@ -311,13 +357,13 @@
 
     .blink-notice {
       position: absolute;
-      top: 8px;
-      left: 8px;
+      top: 6px;
+      left: 6px;
       background: rgba(245, 158, 11, 0.92);
       color: #0f172a;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
       opacity: 0;
       transition: opacity 0.12s ease;
@@ -329,7 +375,6 @@
     }
 
     .telemetry-grid {
-      margin-top: 10px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
@@ -339,7 +384,7 @@
       background: rgba(2, 6, 23, 0.7);
       border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 8px;
-      padding: 6px;
+      padding: 5px;
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -347,27 +392,51 @@
     }
 
     .telemetry-item span {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: var(--muted);
     }
 
     .telemetry-item strong {
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: var(--accent);
       font-variant-numeric: tabular-nums;
     }
 
+    .quick-mode-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mode-chip {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(2, 6, 23, 0.65);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-chip.active {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
     .tips-list {
       padding-left: 18px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #cbd5e1;
       line-height: 1.55;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
-    /* 全螢幕獨立彈窗（直接掛在 body 下，永遠不會被畫布裁切！） */
+    /* 全螢幕獨立彈窗 */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -394,26 +463,26 @@
       background: rgba(15, 23, 42, 0.96);
       border: 1px solid rgba(56, 189, 248, 0.36);
       border-radius: 18px;
-      padding: 22px 18px;
+      padding: 20px 18px;
       text-align: center;
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
     }
 
     .eye-badge {
-      font-size: 2.2rem;
+      font-size: 2.1rem;
       margin-bottom: 6px;
     }
 
     .modal-card h2 {
-      font-size: 1.28rem;
-      margin-bottom: 10px;
+      font-size: 1.22rem;
+      margin-bottom: 8px;
     }
 
     .modal-desc {
-      font-size: 0.9rem;
-      line-height: 1.6;
+      font-size: 0.88rem;
+      line-height: 1.55;
       color: #cbd5e1;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .rule-list {
@@ -421,19 +490,19 @@
       text-align: left;
       background: rgba(2, 6, 23, 0.6);
       border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      font-size: 0.84rem;
+      gap: 7px;
+      font-size: 0.82rem;
       color: #cbd5e1;
       line-height: 1.45;
     }
 
     .status-text {
-      margin-top: 12px;
-      font-size: 0.82rem;
+      margin-top: 10px;
+      font-size: 0.8rem;
       color: var(--accent);
       min-height: 1.3em;
       word-break: break-word;
@@ -442,17 +511,17 @@
     .modal-actions {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       margin-top: 12px;
     }
 
     /* 3 點眼神校正全螢幕遮罩 */
     .calib-target {
       position: fixed;
-      top: 42%;
+      top: 40%;
       left: 50%;
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       transform: translate(-50%, -50%);
       transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
@@ -486,7 +555,7 @@
 
     .calib-instruction {
       position: fixed;
-      bottom: max(26px, env(safe-area-inset-bottom));
+      bottom: max(24px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       width: min(92%, 420px);
@@ -494,18 +563,18 @@
       background: rgba(15, 23, 42, 0.96);
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 16px;
-      padding: 16px;
+      padding: 15px;
       z-index: 1001;
     }
 
     .calib-instruction h3 {
-      font-size: 1rem;
+      font-size: 0.98rem;
       color: var(--accent);
       margin-bottom: 6px;
     }
 
     .calib-instruction p {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #cbd5e1;
       line-height: 1.5;
     }
@@ -516,7 +585,7 @@
       border-radius: 999px;
       background: rgba(30, 41, 59, 0.95);
       overflow: hidden;
-      margin: 12px 0;
+      margin: 10px 0;
     }
 
     .calib-progress-fill {
@@ -526,23 +595,23 @@
       transition: width 0.08s linear;
     }
 
-    /* 設定彈窗表單 */
+    /* 設定表單 */
     .settings-body {
       text-align: left;
-      margin-top: 12px;
+      margin-top: 10px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .control-row {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .control-row label {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #cbd5e1;
       display: flex;
       justify-content: space-between;
@@ -554,8 +623,8 @@
       color: #f8fafc;
       border: 1px solid rgba(148, 163, 184, 0.32);
       border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 0.88rem;
+      padding: 8px 10px;
+      font-size: 0.86rem;
     }
 
     .control-row input[type="range"] {
@@ -567,7 +636,7 @@
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 0;
+      padding: 4px 0;
     }
 
     .toggle-row input[type="checkbox"] {
@@ -576,20 +645,40 @@
       accent-color: var(--accent);
     }
 
+    /* 手機版緊湊化：讓畫布與迷你相機盡量同框顯示 */
     @media (max-width: 900px) {
       .main-layout {
         grid-template-columns: 1fr;
+      }
+
+      .camera-compact-row {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .video-box {
+        width: 124px;
+        flex-shrink: 0;
+        aspect-ratio: 4 / 3;
+        max-height: 96px;
+      }
+
+      .telemetry-grid {
+        flex: 1;
+        grid-template-columns: repeat(3, 1fr);
       }
     }
   </style>
 </head>
 <body>
+  <div id="toast" class="toast">已重新置中！</div>
+
   <div class="app-shell">
     <!-- 頂部資訊列 -->
     <header class="top-bar">
       <div class="brand">
         <span class="brand-dot"></span>
-        <h1>IRIS BREAKER <span class="version-tag">v2.0</span></h1>
+        <h1>IRIS BREAKER <span class="version-tag">v3.0 順手版</span></h1>
       </div>
 
       <div class="hud-stats">
@@ -608,13 +697,14 @@
       </div>
 
       <div class="top-actions">
-        <button id="btnCalibrate" class="btn btn-secondary" type="button" disabled>校正眼神</button>
+        <button id="btnRecenter" class="btn btn-accent" type="button" disabled title="看著螢幕中間點一下即可快速置中">🎯 置中</button>
+        <button id="btnCalibrate" class="btn btn-secondary" type="button" disabled>校正</button>
         <button id="btnSound" class="btn btn-icon" type="button" title="切換音效">🔊</button>
-        <button id="btnSettings" class="btn btn-icon" type="button" title="控制設定">⚙️ 設定</button>
+        <button id="btnSettings" class="btn btn-icon" type="button" title="控制設定">⚙️</button>
       </div>
     </header>
 
-    <!-- 永遠可見的快速啟動條（啟動前顯示，確保任何裝置都能點到） -->
+    <!-- 永遠可見的快速啟動條 -->
     <div id="quickLaunchBar" class="quick-launch-bar">
       <span>👁️ 尚未開啟前鏡頭眼控</span>
       <button id="btnQuickStart" class="btn btn-primary" type="button">📷 啟動相機開始</button>
@@ -628,6 +718,7 @@
           <div class="gaze-bar-wrap" aria-label="眼神水平追蹤條">
             <span class="gaze-edge">左</span>
             <div class="gaze-track">
+              <div class="gaze-center-mark"></div>
               <div id="gazeIndicator" class="gaze-dot" style="left: 50%"></div>
             </div>
             <span class="gaze-edge">右</span>
@@ -641,35 +732,43 @@
             <span>即時虹膜追蹤</span>
             <span id="trackingBadge" class="badge badge-idle">未啟動</span>
           </div>
-          <div class="video-box">
-            <video id="webcamVideo" playsinline webkit-playsinline autoplay muted></video>
-            <canvas id="eyeOverlayCanvas"></canvas>
-            <div id="blinkNotice" class="blink-notice">眨眼鎖定中</div>
+          <div class="camera-compact-row">
+            <div class="video-box">
+              <video id="webcamVideo" playsinline webkit-playsinline autoplay muted></video>
+              <canvas id="eyeOverlayCanvas"></canvas>
+              <div id="blinkNotice" class="blink-notice">眨眼鎖定</div>
+            </div>
+            <div class="telemetry-grid">
+              <div class="telemetry-item">
+                <span>視線位置</span>
+                <strong id="telemetryGaze">50%</strong>
+              </div>
+              <div class="telemetry-item">
+                <span>虹膜值</span>
+                <strong id="telemetryIris">--</strong>
+              </div>
+              <div class="telemetry-item">
+                <span>濾波狀態</span>
+                <strong id="telemetryState">待命</strong>
+              </div>
+            </div>
           </div>
-          <div class="telemetry-grid">
-            <div class="telemetry-item">
-              <span>視線值</span>
-              <strong id="telemetryGaze">0.50</strong>
-            </div>
-            <div class="telemetry-item">
-              <span>虹膜訊號</span>
-              <strong id="telemetryIris">--</strong>
-            </div>
-            <div class="telemetry-item">
-              <span>追蹤模式</span>
-              <strong id="telemetryMode">融合模式</strong>
-            </div>
+
+          <!-- 一鍵切換眼控手感模式 -->
+          <div class="quick-mode-row">
+            <button id="chipNatural" class="mode-chip active" type="button">👁️ 眼神＋自然視線（超順）</button>
+            <button id="chipPureEye" class="mode-chip" type="button">🎯 純眼球虹膜（進階）</button>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <span>操作說明</span>
+            <span>順手遊玩小技巧</span>
           </div>
           <ol class="tips-list">
-            <li><strong>發球</strong>：球停在木板上時，用眼神左右移動木板，球即自動往<strong>斜上方</strong>發射。</li>
-            <li><strong>接球</strong>：左右轉動眼球注視目標位置，木板會即時跟隨你的虹膜方向。</li>
-            <li><strong>物理反彈</strong>：撞牆、撞木板與磚塊皆依物理定律反彈，打中磚塊即消失！</li>
+            <li><strong>覺得偏左／偏右？</strong>盯著螢幕正中央，直接按上方<strong>「🎯 置中」</strong>一秒對準。</li>
+            <li><strong>眼神蓄力發球</strong>：球在木板上時，自然看向左邊或右邊，進度條滿就會向斜上方發球。</li>
+            <li><strong>想更順手</strong>：預設「眼神＋自然視線」允許看邊緣時微微轉頭；若想挑戰頭不動，可切換「純眼球虹膜」。</li>
           </ol>
         </div>
       </aside>
@@ -680,15 +779,15 @@
   <div id="startOverlay" class="modal-overlay visible">
     <div class="modal-card">
       <div class="eye-badge">👁️</div>
-      <h2>眼神控制敲磚塊 <span class="version-tag">v2.0</span></h2>
+      <h2>眼神控制敲磚塊 <span class="version-tag">v3.0 順手版</span></h2>
       <p class="modal-desc">
-        木板<strong>只能由你的眼睛（虹膜／視線）左右控制</strong>。<br />
-        開始後用眼神帶動下方木板，球即往斜上方發射並依物理定律反彈！
+        已針對手機大幅優化眼控平滑度與精準度！<br />
+        木板完全由你的眼神／虹膜左右控制，移動木板後球即往斜上方發射並依物理定律反彈。
       </p>
       <ul class="rule-list">
-        <li>🎯 請正對前鏡頭，保持臉部光線充足</li>
-        <li>👀 左右轉動眼球控制底部木板（眨眼自動防抖）</li>
-        <li>⚡ 授權後會進行 3 秒快速眼神校正，操控更精準</li>
+        <li>✨ <strong>1-Euro 防抖濾波</strong>：盯球時木板極穩、快速轉眼瞬間到位</li>
+        <li>🎯 <strong>一鍵置中</strong>：姿勢微調時盯著中央按「🎯 置中」馬上對準</li>
+        <li>👁️ <strong>雙模式切換</strong>：支援「眼神＋自然視線」與「純眼球虹膜」</li>
       </ul>
       <div class="modal-actions">
         <button id="btnStartCamera" class="btn btn-primary btn-lg" type="button">📷 啟動相機並開始</button>
@@ -706,11 +805,11 @@
     </div>
     <div class="calib-instruction">
       <h3 id="calibTitle">眼神校正 (1/3)</h3>
-      <p id="calibDesc">保持頭部不動，雙眼盯住閃爍光點，系統會自動採樣完成</p>
+      <p id="calibDesc">用你平常最輕鬆的方式看向閃爍光點，系統會自動記錄你的舒適範圍</p>
       <div class="calib-progress-bar">
         <div id="calibProgressFill" class="calib-progress-fill"></div>
       </div>
-      <button id="btnSkipCalib" class="btn btn-secondary" type="button">略過校正（直接開玩）</button>
+      <button id="btnSkipCalib" class="btn btn-secondary" type="button">略過校正（使用預設）</button>
     </div>
   </div>
 
@@ -726,39 +825,49 @@
     </div>
   </div>
 
-  <!-- 4. 全螢幕設定彈窗（點 ⚙️ 立刻彈出！） -->
+  <!-- 4. 全螢幕設定彈窗 -->
   <div id="settingsOverlay" class="modal-overlay">
     <div class="modal-card">
-      <h2>⚙️ 眼控參數設定</h2>
+      <h2>⚙️ 眼控與遊戲設定</h2>
       <div class="settings-body">
         <div class="control-row">
-          <label for="modeSelect">追蹤演算法</label>
+          <label for="modeSelect">眼控追蹤模式</label>
           <select id="modeSelect">
-            <option value="hybrid" selected>虹膜幾何 + 眼神融合（推薦）</option>
-            <option value="iris">純虹膜座標比例</option>
-            <option value="blendshape">純眼神 Blendshape</option>
+            <option value="natural" selected>眼神＋自然視線輔助（手機最順手）</option>
+            <option value="pure_eye">純眼球虹膜＋眼神（頭部不動）</option>
+            <option value="iris_only">純 5 點虹膜幾何比例</option>
           </select>
         </div>
 
         <div class="control-row">
           <label for="sensitivityRange">
-            靈敏度 <span id="sensitivityVal">1.35x</span>
+            水平靈敏度 <span id="sensitivityVal">1.25x</span>
           </label>
-          <input id="sensitivityRange" type="range" min="0.6" max="2.5" step="0.05" value="1.35" />
+          <input id="sensitivityRange" type="range" min="0.6" max="2.6" step="0.05" value="1.25" />
         </div>
 
         <div class="control-row">
-          <label for="smoothingRange">
-            防抖平滑度 <span id="smoothingVal">0.28</span>
+          <label for="stabilityRange">
+            防抖穩定度（越高越不晃） <span id="stabilityVal">中</span>
           </label>
-          <input id="smoothingRange" type="range" min="0.08" max="0.65" step="0.02" value="0.28" />
+          <input id="stabilityRange" type="range" min="1" max="5" step="1" value="3" />
+        </div>
+
+        <div class="control-row">
+          <label for="paddleSizeSelect">底部木板寬度</label>
+          <select id="paddleSizeSelect">
+            <option value="wide" selected>寬大（眼控友善）</option>
+            <option value="normal">標準</option>
+            <option value="narrow">窄版（高手挑戰）</option>
+          </select>
         </div>
 
         <div class="control-row">
           <label for="speedSelect">球速難度</label>
           <select id="speedSelect">
-            <option value="slow">輕鬆（適合初次眼控）</option>
-            <option value="normal" selected>標準</option>
+            <option value="chill">慢速練習</option>
+            <option value="comfort" selected>眼控舒適（推薦）</option>
+            <option value="normal">標準街機</option>
             <option value="fast">高速挑戰</option>
           </select>
         </div>
@@ -769,7 +878,7 @@
         </div>
       </div>
       <div class="modal-actions">
-        <button id="btnCloseSettings" class="btn btn-primary btn-lg" type="button">完成並返回遊戲</button>
+        <button id="btnCloseSettings" class="btn btn-primary btn-lg" type="button">套用並返回遊戲</button>
       </div>
     </div>
   </div>
@@ -831,7 +940,61 @@
       playCalibTick() { this._playTone({ freq: 740, endFreq: 880, duration: 0.07, type: "sine", gain: 0.12 }); }
     }
 
-    // ==================== 2. 即時虹膜與眼神追蹤器 ====================
+    // ==================== 2. 1-Euro 自適應防抖濾波器 ====================
+    // 靜止時強力濾除微震，視線快速移動時自動放寬延遲，達成「穩又快」的眼控手感
+    class OneEuroFilter {
+      constructor(minCutoff = 1.15, beta = 14.0, dCutoff = 1.0) {
+        this.minCutoff = minCutoff;
+        this.beta = beta;
+        this.dCutoff = dCutoff;
+        this.xPrev = null;
+        this.dxPrev = 0;
+      }
+
+      setProfile(level) {
+        // level 1 (最靈敏反應) ~ 5 (最平穩防抖)
+        const profiles = {
+          1: { minCutoff: 2.4, beta: 22.0 },
+          2: { minCutoff: 1.65, beta: 17.0 },
+          3: { minCutoff: 1.15, beta: 14.0 },
+          4: { minCutoff: 0.78, beta: 10.5 },
+          5: { minCutoff: 0.52, beta: 7.5 },
+        };
+        const p = profiles[level] || profiles[3];
+        this.minCutoff = p.minCutoff;
+        this.beta = p.beta;
+      }
+
+      reset(val = 0.5) {
+        this.xPrev = val;
+        this.dxPrev = 0;
+      }
+
+      _alpha(cutoff, dt) {
+        const tau = 1.0 / (2 * Math.PI * cutoff);
+        return 1.0 / (1.0 + tau / Math.max(dt, 1e-4));
+      }
+
+      filter(x, dt) {
+        if (this.xPrev === null) {
+          this.xPrev = x;
+          this.dxPrev = 0;
+          return x;
+        }
+        const safeDt = Math.max(dt, 0.008);
+        const dx = (x - this.xPrev) / safeDt;
+        const aD = this._alpha(this.dCutoff, safeDt);
+        const dxHat = aD * dx + (1 - aD) * this.dxPrev;
+        const cutoff = this.minCutoff + this.beta * Math.abs(dxHat);
+        const a = this._alpha(cutoff, safeDt);
+        const xHat = a * x + (1 - a) * this.xPrev;
+        this.xPrev = xHat;
+        this.dxPrev = dxHat;
+        return xHat;
+      }
+    }
+
+    // ==================== 3. 升級版虹膜與眼神追蹤器 ====================
     const VISION_ESM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.mjs";
     const VISION_WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm";
     const FACE_MODEL_URL =
@@ -839,10 +1002,8 @@
 
     const EYE_A_CORNERS = [33, 133];
     const EYE_B_CORNERS = [362, 263];
-    const IRIS_A_CENTER = 468;
-    const IRIS_A_RING = [469, 470, 471, 472];
-    const IRIS_B_CENTER = 473;
-    const IRIS_B_RING = [474, 475, 476, 477];
+    const IRIS_A_ALL = [468, 469, 470, 471, 472];
+    const IRIS_B_ALL = [473, 474, 475, 476, 477];
     const EYE_A_CONTOUR = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
     const EYE_B_CONTOUR = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
 
@@ -856,14 +1017,23 @@
       return dx * dx + dy * dy;
     }
 
-    function projectIrisRatio(iris, c1, c2) {
+    function avgPoint(lm, indices) {
+      let sx = 0, sy = 0;
+      for (const i of indices) {
+        sx += lm[i].x;
+        sy += lm[i].y;
+      }
+      return { x: sx / indices.length, y: sy / indices.length };
+    }
+
+    function projectRatio(pt, c1, c2) {
       const left = c1.x <= c2.x ? c1 : c2;
       const right = c1.x <= c2.x ? c2 : c1;
       const vx = right.x - left.x;
       const vy = right.y - left.y;
       const lenSq = vx * vx + vy * vy;
       if (lenSq < 1e-6) return 0.5;
-      return clamp(((iris.x - left.x) * vx + (iris.y - left.y) * vy) / lenSq, 0, 1);
+      return clamp(((pt.x - left.x) * vx + (pt.y - left.y) * vy) / lenSq, 0, 1);
     }
 
     class EyeTracker {
@@ -880,23 +1050,25 @@
         this.ready = false;
         this.lastVideoTime = -1;
         this.lastTimestampMs = 0;
+        this.lastFilterTimeMs = 0;
         this._switchingToCpu = false;
 
-        this.mode = "hybrid";
-        this.sensitivity = 1.35;
-        this.smoothing = 0.28;
+        this.mode = "natural"; // 'natural' | 'pure_eye' | 'iris_only'
+        this.sensitivity = 1.25;
         this.invertX = false;
+        this.filter = new OneEuroFilter();
+        this.filter.setProfile(3);
 
-        this.calibration = { calibrated: false, left: -0.58, center: 0.0, right: 0.58 };
+        this.calibration = { calibrated: false, left: -0.62, center: 0.0, right: 0.62 };
         this.faceDetected = false;
         this.isBlinking = false;
         this.rawSignal = 0;
         this.rawIrisRatio = 0.5;
+        this.rawTargetX = 0.5;
         this.gazeX = 0.5;
       }
 
       async init(onProgress) {
-        // 優先立刻請求相機權限，確保 iOS Safari 在點擊手勢內彈出授權對話框
         if (onProgress) onProgress("正在請求前鏡頭權限...");
         await this.startCamera();
 
@@ -909,7 +1081,7 @@
         if (onProgress) onProgress("正在下載臉部與虹膜模型（首次約需數秒）...");
 
         await this._createLandmarker("GPU").catch(async () => {
-          if (onProgress) onProgress("正在切換至高相容 CPU 模式...");
+          if (onProgress) onProgress("切換至高相容 CPU 模式中...");
           await this._createLandmarker("CPU");
         });
 
@@ -933,7 +1105,7 @@
       async startCamera() {
         if (this.stream && this.stream.active) return;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error("此瀏覽器無法開啟相機。請用 iPhone 的「Safari」直接開啟 HTTPS 網址（勿用 LINE/IG 內建瀏覽器）。");
+          throw new Error("此瀏覽器無法開啟相機。請用 iPhone 的「Safari」直接開啟 HTTPS 網址。");
         }
 
         this.video.setAttribute("playsinline", "");
@@ -957,13 +1129,41 @@
       }
 
       setCalibration(leftVal, centerVal, rightVal) {
-        if (Math.abs(centerVal - leftVal) < 0.04 || Math.abs(rightVal - centerVal) < 0.04) return false;
-        this.calibration = { calibrated: true, left: leftVal, center: centerVal, right: rightVal };
+        const spanL = Math.abs(centerVal - leftVal);
+        const spanR = Math.abs(rightVal - centerVal);
+        if (spanL < 0.035 || spanR < 0.035) return false;
+        // 內縮 14% 邊緣緩衝，讓眼神不用硬斜到極限也能輕鬆碰到左右牆壁
+        const margin = 0.86;
+        this.calibration = {
+          calibrated: true,
+          left: centerVal + (leftVal - centerVal) * margin,
+          center: centerVal,
+          right: centerVal + (rightVal - centerVal) * margin,
+        };
+        this.filter.reset(0.5);
+        return true;
+      }
+
+      recenterNow() {
+        if (!this.faceDetected) return false;
+        const leftOffset = this.calibration.left - this.calibration.center;
+        const rightOffset = this.calibration.right - this.calibration.center;
+        const newCenter = this.rawSignal;
+        this.calibration = {
+          calibrated: true,
+          left: newCenter + leftOffset,
+          center: newCenter,
+          right: newCenter + rightOffset,
+        };
+        this.gazeX = 0.5;
+        this.rawTargetX = 0.5;
+        this.filter.reset(0.5);
         return true;
       }
 
       resetCalibration() {
-        this.calibration = { calibrated: false, left: -0.58, center: 0.0, right: 0.58 };
+        const span = this.mode === "natural" ? 0.62 : 0.48;
+        this.calibration = { calibrated: false, left: -span, center: 0.0, right: span };
       }
 
       update(nowMs) {
@@ -981,7 +1181,9 @@
         }
 
         const ts = Math.max(Math.floor(nowMs), this.lastTimestampMs + 1);
+        const filterDt = this.lastFilterTimeMs > 0 ? Math.min((ts - this.lastFilterTimeMs) / 1000, 0.1) : 0.033;
         this.lastTimestampMs = ts;
+        this.lastFilterTimeMs = ts;
 
         let results;
         try {
@@ -1017,46 +1219,64 @@
           }
         }
 
-        this.isBlinking = blinkLeft > 0.52 && blinkRight > 0.52;
+        // 雙眼眨眼保護
+        this.isBlinking = blinkLeft > 0.50 && blinkRight > 0.50;
 
+        // 1. 5 點虹膜中心平均（比單點大幅降低抖動）
         let irisSignal = 0;
         if (lm.length > 477) {
           const midA = {
             x: (lm[EYE_A_CORNERS[0]].x + lm[EYE_A_CORNERS[1]].x) * 0.5,
             y: (lm[EYE_A_CORNERS[0]].y + lm[EYE_A_CORNERS[1]].y) * 0.5,
           };
-          const irisA = distSq(lm[IRIS_A_CENTER], midA) <= distSq(lm[IRIS_B_CENTER], midA)
-            ? lm[IRIS_A_CENTER] : lm[IRIS_B_CENTER];
-          const irisB = irisA === lm[IRIS_A_CENTER] ? lm[IRIS_B_CENTER] : lm[IRIS_A_CENTER];
+          const avgIrisA = avgPoint(lm, IRIS_A_ALL);
+          const avgIrisB = avgPoint(lm, IRIS_B_ALL);
+          const irisForA = distSq(avgIrisA, midA) <= distSq(avgIrisB, midA) ? avgIrisA : avgIrisB;
+          const irisForB = irisForA === avgIrisA ? avgIrisB : avgIrisA;
 
-          const ratioA = projectIrisRatio(irisA, lm[EYE_A_CORNERS[0]], lm[EYE_A_CORNERS[1]]);
-          const ratioB = projectIrisRatio(irisB, lm[EYE_B_CORNERS[0]], lm[EYE_B_CORNERS[1]]);
+          const ratioA = projectRatio(irisForA, lm[EYE_A_CORNERS[0]], lm[EYE_A_CORNERS[1]]);
+          const ratioB = projectRatio(irisForB, lm[EYE_B_CORNERS[0]], lm[EYE_B_CORNERS[1]]);
 
           let avgRatio = (ratioA + ratioB) * 0.5;
-          if (blinkRight > 0.55 && blinkLeft <= 0.55) avgRatio = ratioB;
-          else if (blinkLeft > 0.55 && blinkRight <= 0.55) avgRatio = ratioA;
+          if (blinkRight > 0.52 && blinkLeft <= 0.52) avgRatio = ratioB;
+          else if (blinkLeft > 0.52 && blinkRight <= 0.52) avgRatio = ratioA;
 
           this.rawIrisRatio = avgRatio;
-          irisSignal = (0.5 - avgRatio) * 5.2;
+          irisSignal = (0.5 - avgRatio) * 5.6;
         }
 
+        // 2. MediaPipe 眼神方向 Blendshape（向右看為正，向左看為負）
         const lookRightScore = (lookOutRight + lookInLeft) * 0.5;
         const lookLeftScore = (lookOutLeft + lookInRight) * 0.5;
         const blendSignal = lookRightScore - lookLeftScore;
 
+        // 3. 自然視線微轉頭輔助（鼻尖 1 在兩側臉頰 234/454 的相對水平位置，同向：向右為正）
+        let headYawSignal = 0;
+        if (lm[1] && lm[234] && lm[454]) {
+          const noseRatio = projectRatio(lm[1], lm[234], lm[454]);
+          headYawSignal = (0.5 - noseRatio) * 3.8;
+        }
+
+        // 4. 依模式合成原始訊號
         let combinedRaw;
-        if (this.mode === "iris") combinedRaw = irisSignal;
-        else if (this.mode === "blendshape") combinedRaw = blendSignal * 1.45;
-        else combinedRaw = irisSignal * 0.55 + blendSignal * 0.72;
+        if (this.mode === "iris_only") {
+          combinedRaw = irisSignal;
+        } else if (this.mode === "pure_eye") {
+          combinedRaw = irisSignal * 0.52 + blendSignal * 0.85;
+        } else {
+          // natural（預設最順手）：眼球轉動 + 自然微轉頭融合，看手機兩側超輕鬆
+          combinedRaw = irisSignal * 0.38 + blendSignal * 0.55 + headYawSignal * 0.72;
+        }
 
         this._drawEyeOverlay(lm);
 
         if (!this.isBlinking) {
           this.rawSignal = combinedRaw;
+
           const { left, center, right } = this.calibration;
           let centeredNorm = 0;
-          const rightSide = (right - center) >= 0 ? combinedRaw >= center : combinedRaw <= center;
-          if (rightSide) {
+          const isRightSide = (right - center) >= 0 ? combinedRaw >= center : combinedRaw <= center;
+          if (isRightSide) {
             const denom = right - center;
             centeredNorm = Math.abs(denom) > 1e-4 ? (combinedRaw - center) / denom : 0;
           } else {
@@ -1064,17 +1284,17 @@
             centeredNorm = Math.abs(denom) > 1e-4 ? (combinedRaw - center) / denom : 0;
           }
 
-          centeredNorm *= this.sensitivity;
-          if (this.invertX) centeredNorm = -centeredNorm;
+          // 微幅非線性死區（中央極細微抖動平滑化，邊緣順暢加速）
+          const sign = centeredNorm >= 0 ? 1 : -1;
+          const absVal = Math.abs(centeredNorm);
+          const shaped = sign * (absVal < 0.03 ? absVal * 0.5 : absVal);
 
-          const targetX = clamp(0.5 + centeredNorm * 0.5, 0, 1);
-          const delta = Math.abs(targetX - this.gazeX);
-          const adaptiveAlpha =
-            delta < 0.035 ? this.smoothing * 0.42
-            : delta > 0.14 ? Math.min(0.85, this.smoothing * 2.1)
-            : this.smoothing;
+          let adjusted = shaped * this.sensitivity;
+          if (this.invertX) adjusted = -adjusted;
 
-          this.gazeX = this.gazeX + (targetX - this.gazeX) * adaptiveAlpha;
+          const targetX = clamp(0.5 + adjusted * 0.5, 0, 1);
+          this.rawTargetX = targetX;
+          this.gazeX = clamp(this.filter.filter(targetX, filterDt), 0, 1);
         }
 
         return this.getSnapshot();
@@ -1087,6 +1307,7 @@
           isBlinking: this.isBlinking,
           rawSignal: this.rawSignal,
           rawIrisRatio: this.rawIrisRatio,
+          rawTargetX: this.rawTargetX,
           gazeX: this.gazeX,
         };
       }
@@ -1096,7 +1317,7 @@
         const w = this.canvas.width;
         const h = this.canvas.height;
         ctx.save();
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8;
 
         const drawLoop = (indices, color) => {
           ctx.beginPath();
@@ -1111,39 +1332,38 @@
           ctx.stroke();
         };
 
-        const contourColor = this.isBlinking ? "rgba(245, 158, 11, 0.85)" : "rgba(56, 189, 248, 0.72)";
+        const contourColor = this.isBlinking ? "rgba(245, 158, 11, 0.9)" : "rgba(56, 189, 248, 0.78)";
         drawLoop(EYE_A_CONTOUR, contourColor);
         drawLoop(EYE_B_CONTOUR, contourColor);
 
         if (lm.length > 477) {
-          const drawIris = (centerIdx, ringIndices) => {
-            const c = lm[centerIdx];
-            if (!c) return;
+          const drawIris = (allIndices) => {
+            const c = avgPoint(lm, allIndices);
             let rSum = 0;
-            ringIndices.forEach((ri) => {
-              const rp = lm[ri];
+            for (let i = 1; i < allIndices.length; i++) {
+              const rp = lm[allIndices[i]];
               rSum += Math.hypot((rp.x - c.x) * w, (rp.y - c.y) * h);
-            });
-            const radius = Math.max(3, rSum / ringIndices.length);
+            }
+            const radius = Math.max(3, rSum / (allIndices.length - 1));
             ctx.beginPath();
             ctx.arc(c.x * w, c.y * h, radius, 0, Math.PI * 2);
             ctx.strokeStyle = this.isBlinking ? "#f59e0b" : "#a855f7";
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 2.2;
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.arc(c.x * w, c.y * h, 2.8, 0, Math.PI * 2);
+            ctx.arc(c.x * w, c.y * h, 3, 0, Math.PI * 2);
             ctx.fillStyle = "#38bdf8";
             ctx.fill();
           };
-          drawIris(IRIS_A_CENTER, IRIS_A_RING);
-          drawIris(IRIS_B_CENTER, IRIS_B_RING);
+          drawIris(IRIS_A_ALL);
+          drawIris(IRIS_B_ALL);
         }
         ctx.restore();
       }
     }
 
-    // ==================== 3. 物理敲磚塊遊戲核心 ====================
+    // ==================== 4. 眼控友善物理敲磚塊核心 ====================
     const WALL = 12;
     const ROW_THEMES = [
       { fill: "#f43f5e", glow: "rgba(244, 63, 94, 0.55)", points: 60 },
@@ -1153,7 +1373,8 @@
       { fill: "#38bdf8", glow: "rgba(56, 189, 248, 0.55)", points: 20 },
       { fill: "#a855f7", glow: "rgba(168, 85, 247, 0.55)", points: 10 },
     ];
-    const SPEED_PRESETS = { slow: 330, normal: 430, fast: 540 };
+    const SPEED_PRESETS = { chill: 275, comfort: 345, normal: 430, fast: 540 };
+    const PADDLE_WIDTHS = { wide: 204, normal: 156, narrow: 118 };
 
     class BrickBreakerGame {
       constructor(canvas, soundEngine, callbacks = {}) {
@@ -1169,31 +1390,33 @@
         this.score = 0;
         this.lives = 3;
         this.combo = 0;
-        this.speedPreset = "normal";
+        this.speedPreset = "comfort";
 
+        const initW = PADDLE_WIDTHS.wide;
         this.paddle = {
-          width: 150,
-          height: 16,
-          x: (this.width - 150) / 2,
+          width: initW,
+          height: 17,
+          x: (this.width - initW) / 2,
           y: this.height - 46,
           vx: 0,
-          targetX: (this.width - 150) / 2,
+          targetX: (this.width - initW) / 2,
         };
 
         this.ball = {
-          radius: 9,
+          radius: 9.5,
           x: this.width / 2,
-          y: this.paddle.y - 9,
+          y: this.paddle.y - 9.5,
           vx: 0,
           vy: 0,
-          speed: SPEED_PRESETS.normal,
+          speed: SPEED_PRESETS.comfort,
           trail: [],
         };
 
         this.readyElapsed = 0;
         this.readyAnchorX = null;
-        this.launchThresholdPx = 38;
+        this.launchThresholdPx = 30;
         this.faceTracked = false;
+        this.rawGazePixelX = this.width / 2;
 
         this.bricks = [];
         this.particles = [];
@@ -1201,6 +1424,16 @@
 
         this._buildLevel(1);
         this._syncHud();
+      }
+
+      setPaddleSize(sizeKey) {
+        const w = PADDLE_WIDTHS[sizeKey] || PADDLE_WIDTHS.wide;
+        const center = this.paddle.x + this.paddle.width * 0.5;
+        this.paddle.width = w;
+        const minX = WALL + 4;
+        const maxX = this.width - WALL - 4 - w;
+        this.paddle.x = clamp(center - w * 0.5, minX, maxX);
+        this.paddle.targetX = clamp(this.paddle.targetX, minX, maxX);
       }
 
       setSpeedPreset(preset) {
@@ -1218,7 +1451,7 @@
       }
 
       _getLevelSpeed() {
-        return (SPEED_PRESETS[this.speedPreset] || SPEED_PRESETS.normal) + (this.level - 1) * 28;
+        return (SPEED_PRESETS[this.speedPreset] || SPEED_PRESETS.comfort) + (this.level - 1) * 24;
       }
 
       startNewGame() {
@@ -1247,12 +1480,13 @@
         }
       }
 
-      setEyeGaze(gazeX, faceDetected) {
+      setEyeGaze(gazeX, faceDetected, rawTargetX = gazeX) {
         this.faceTracked = faceDetected;
         if (!faceDetected) return;
         const minX = WALL + 4;
         const maxX = this.width - WALL - 4 - this.paddle.width;
         this.paddle.targetX = clamp(minX + clamp(gazeX, 0, 1) * (maxX - minX), minX, maxX);
+        this.rawGazePixelX = WALL + clamp(rawTargetX, 0, 1) * (this.width - WALL * 2);
       }
 
       _buildLevel(levelNum) {
@@ -1260,7 +1494,7 @@
         const cols = 10;
         const rows = Math.min(6 + (levelNum - 1), 8);
         const padX = WALL + 18;
-        const topOffset = WALL + 46;
+        const topOffset = WALL + 44;
         const gap = 8;
         const totalW = this.width - padX * 2;
         const brickW = (totalW - gap * (cols - 1)) / cols;
@@ -1299,7 +1533,7 @@
 
       _launchBall(directionSign) {
         const sign = directionSign >= 0 ? 1 : -1;
-        const angle = (36 * Math.PI) / 180;
+        const angle = (34 * Math.PI) / 180;
         const speed = this._getLevelSpeed();
         this.ball.speed = speed;
         this.ball.vx = Math.sin(angle) * speed * sign;
@@ -1313,7 +1547,7 @@
         const prevPaddleX = this.paddle.x;
 
         if (this.state === "READY" || this.state === "PLAYING") {
-          const followRate = 1 - Math.exp(-18 * dt);
+          const followRate = 1 - Math.exp(-20 * dt);
           this.paddle.x += (this.paddle.targetX - this.paddle.x) * followRate;
           const minX = WALL + 4;
           const maxX = this.width - WALL - 4 - this.paddle.width;
@@ -1326,7 +1560,7 @@
           this.ball.y = this.paddle.y - this.ball.radius - 0.5;
           if (this.faceTracked) {
             this.readyElapsed += dt;
-            if (this.readyElapsed >= 0.45) {
+            if (this.readyElapsed >= 0.4) {
               if (this.readyAnchorX === null) {
                 this.readyAnchorX = this.paddle.x;
               } else {
@@ -1396,7 +1630,9 @@
       _checkPaddleCollision() {
         const p = this.paddle;
         const b = this.ball;
-        const cx = clamp(b.x, p.x, p.x + p.width);
+        // 邊緣 +4px 眼控友善容錯，避免擦邊遺憾漏接
+        const forgive = 4;
+        const cx = clamp(b.x, p.x - forgive, p.x + p.width + forgive);
         const cy = clamp(b.y, p.y, p.y + p.height);
         const dx = b.x - cx;
         const dy = b.y - cy;
@@ -1404,13 +1640,13 @@
 
         b.y = p.y - b.radius - 0.2;
         const hitOffset = clamp((b.x - (p.x + p.width * 0.5)) / (p.width * 0.5), -1, 1);
-        const paddleSpin = clamp(this.paddle.vx / 900, -0.25, 0.25);
-        const combined = clamp(hitOffset * 0.88 + paddleSpin, -0.96, 0.96);
-        const angle = combined * ((58 * Math.PI) / 180);
+        const paddleSpin = clamp(this.paddle.vx / 1000, -0.2, 0.2);
+        const combined = clamp(hitOffset * 0.85 + paddleSpin, -0.94, 0.94);
+        const angle = combined * ((54 * Math.PI) / 180);
 
         b.vx = Math.sin(angle) * b.speed;
         b.vy = -Math.cos(angle) * b.speed;
-        this._spawnParticles(b.x, p.y, "#38bdf8", 8);
+        this._spawnParticles(b.x, p.y, "#38bdf8", 9);
         return true;
       }
 
@@ -1456,8 +1692,8 @@
           const mag = Math.hypot(b.vx, b.vy) || b.speed;
           let vxN = b.vx / mag;
           let vyN = b.vy / mag;
-          if (Math.abs(vyN) < 0.22) {
-            vyN = (vyN >= 0 ? 1 : -1) * 0.22;
+          if (Math.abs(vyN) < 0.24) {
+            vyN = (vyN >= 0 ? 1 : -1) * 0.24;
             vxN = (vxN >= 0 ? 1 : -1) * Math.sqrt(1 - vyN * vyN);
           }
           b.vx = vxN * b.speed;
@@ -1560,6 +1796,11 @@
         ctx.clearRect(0, 0, this.width, this.height);
         this._drawArena(ctx);
 
+        // 柔和視線瞄準導引光柱（讓玩家直覺感知目前眼控對準的水平位置）
+        if (this.faceTracked && (this.state === "READY" || this.state === "PLAYING")) {
+          this._drawGazeGuide(ctx);
+        }
+
         for (const brick of this.bricks) {
           if (!brick.alive) continue;
           ctx.save();
@@ -1600,6 +1841,24 @@
         }
       }
 
+      _drawGazeGuide(ctx) {
+        const cx = this.paddle.x + this.paddle.width * 0.5;
+        ctx.save();
+        const beamGrad = ctx.createLinearGradient(cx, this.paddle.y, cx, this.paddle.y - 160);
+        beamGrad.addColorStop(0, "rgba(56, 189, 248, 0.22)");
+        beamGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = beamGrad;
+        ctx.fillRect(cx - 18, this.paddle.y - 160, 36, 160);
+
+        // 顯示未平滑前的即時視線小菱形，幫助大腦快速校準手感
+        const rx = clamp(this.rawGazePixelX, WALL + 8, this.width - WALL - 8);
+        ctx.fillStyle = "rgba(168, 85, 247, 0.72)";
+        ctx.beginPath();
+        ctx.arc(rx, this.paddle.y + this.paddle.height + 12, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       _drawArena(ctx) {
         ctx.save();
         ctx.strokeStyle = "rgba(56, 189, 248, 0.05)";
@@ -1636,15 +1895,15 @@
         grad.addColorStop(0, "#38bdf8");
         grad.addColorStop(0.5, "#e0f2fe");
         grad.addColorStop(1, "#a855f7");
-        ctx.shadowColor = this.faceTracked ? "rgba(56, 189, 248, 0.7)" : "rgba(245, 158, 11, 0.6)";
+        ctx.shadowColor = this.faceTracked ? "rgba(56, 189, 248, 0.72)" : "rgba(245, 158, 11, 0.6)";
         ctx.shadowBlur = 16;
         ctx.fillStyle = grad;
-        this._roundRect(ctx, p.x, p.y, p.width, p.height, 8);
+        this._roundRect(ctx, p.x, p.y, p.width, p.height, 8.5);
         ctx.fill();
         ctx.shadowBlur = 0;
         ctx.fillStyle = "#0f172a";
         ctx.beginPath();
-        ctx.arc(p.x + p.width * 0.5, p.y + p.height * 0.5, 4, 0, Math.PI * 2);
+        ctx.arc(p.x + p.width * 0.5, p.y + p.height * 0.5, 4.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -1686,26 +1945,45 @@
           progress = clamp(Math.abs(moved) / this.launchThresholdPx, 0, 1);
           dir = moved >= 0 ? 1 : -1;
         }
-        if (progress > 0.12) {
-          const angle = (36 * Math.PI) / 180;
+        if (progress > 0.08) {
+          const angle = (34 * Math.PI) / 180;
           ctx.setLineDash([5, 5]);
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
-          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.9)";
+          ctx.lineWidth = 2.8;
           ctx.beginPath();
           ctx.moveTo(b.x, b.y);
-          ctx.lineTo(b.x + Math.sin(angle) * 64 * dir, b.y - Math.cos(angle) * 64);
+          ctx.lineTo(b.x + Math.sin(angle) * 76 * dir, b.y - Math.cos(angle) * 76);
           ctx.stroke();
           ctx.setLineDash([]);
         }
+
         const hintText = this.faceTracked
-          ? "👀 左右轉動眼神帶動木板，球即向斜上方發射！"
-          : "⚠️ 請將臉部對準鏡頭以啟用眼神控制";
-        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        this._roundRect(ctx, this.width * 0.5 - 235, this.height * 0.58 - 22, 470, 40, 10);
+          ? "👀 看向左邊或右邊帶動木板，蓄力滿即往斜上方發球"
+          : "⚠️ 請將臉部對準前鏡頭以啟用眼神控制";
+
+        const boxW = 490;
+        const boxX = this.width * 0.5 - boxW * 0.5;
+        const boxY = this.height * 0.57 - 26;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+        this._roundRect(ctx, boxX, boxY, boxW, 56, 12);
         ctx.fill();
+
         ctx.fillStyle = this.faceTracked ? "#e0f2fe" : "#fbbf24";
         ctx.font = "600 16px -apple-system, 'Noto Sans TC', sans-serif";
-        ctx.fillText(hintText, this.width * 0.5, this.height * 0.58 + 4);
+        ctx.fillText(hintText, this.width * 0.5, boxY + 25);
+
+        // 發球移動進度條
+        const barW = 240;
+        const barX = this.width * 0.5 - barW * 0.5;
+        const barY = boxY + 37;
+        ctx.fillStyle = "rgba(30, 41, 59, 0.95)";
+        this._roundRect(ctx, barX, barY, barW, 8, 4);
+        ctx.fill();
+        if (progress > 0.01) {
+          ctx.fillStyle = "#38bdf8";
+          this._roundRect(ctx, barX, barY, barW * progress, 8, 4);
+          ctx.fill();
+        }
         ctx.restore();
       }
 
@@ -1721,10 +1999,11 @@
       }
     }
 
-    // ==================== 4. 介面綁定與主迴圈 ====================
+    // ==================== 5. 介面控制與主迴圈 ====================
     const gameCanvas = document.getElementById("gameCanvas");
     const webcamVideo = document.getElementById("webcamVideo");
     const eyeOverlayCanvas = document.getElementById("eyeOverlayCanvas");
+    const toastEl = document.getElementById("toast");
 
     const levelDisplay = document.getElementById("levelDisplay");
     const scoreDisplay = document.getElementById("scoreDisplay");
@@ -1740,6 +2019,7 @@
     const btnStartCamera = document.getElementById("btnStartCamera");
     const btnQuickStart = document.getElementById("btnQuickStart");
     const btnCloseStart = document.getElementById("btnCloseStart");
+    const btnRecenter = document.getElementById("btnRecenter");
     const btnCalibrate = document.getElementById("btnCalibrate");
     const btnSkipCalib = document.getElementById("btnSkipCalib");
     const btnRestart = document.getElementById("btnRestart");
@@ -1748,12 +2028,15 @@
     const btnSettings = document.getElementById("btnSettings");
     const btnCloseSettings = document.getElementById("btnCloseSettings");
 
+    const chipNatural = document.getElementById("chipNatural");
+    const chipPureEye = document.getElementById("chipPureEye");
+
     const statusText = document.getElementById("statusText");
     const trackingBadge = document.getElementById("trackingBadge");
     const blinkNotice = document.getElementById("blinkNotice");
     const telemetryGaze = document.getElementById("telemetryGaze");
     const telemetryIris = document.getElementById("telemetryIris");
-    const telemetryMode = document.getElementById("telemetryMode");
+    const telemetryState = document.getElementById("telemetryState");
 
     const calibTarget = document.getElementById("calibTarget");
     const calibTitle = document.getElementById("calibTitle");
@@ -1766,10 +2049,19 @@
     const modeSelect = document.getElementById("modeSelect");
     const sensitivityRange = document.getElementById("sensitivityRange");
     const sensitivityVal = document.getElementById("sensitivityVal");
-    const smoothingRange = document.getElementById("smoothingRange");
-    const smoothingVal = document.getElementById("smoothingVal");
+    const stabilityRange = document.getElementById("stabilityRange");
+    const stabilityVal = document.getElementById("stabilityVal");
+    const paddleSizeSelect = document.getElementById("paddleSizeSelect");
     const speedSelect = document.getElementById("speedSelect");
     const invertToggle = document.getElementById("invertToggle");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
 
     const sound = new SoundEngine();
     const tracker = new EyeTracker(webcamVideo, eyeOverlayCanvas);
@@ -1782,20 +2074,20 @@
       onGameOver: ({ score, level, won }) => {
         endTitle.textContent = won ? "🎉 恭喜全關卡制霸！" : "遊戲結束";
         endSubtitle.textContent = won
-          ? `你純靠眼神打通了全部 ${level} 關！最終分數：${score}`
+          ? `你靠眼神打通了全部 ${level} 關！最終分數：${score}`
           : `止步於第 ${level} 關，最終分數：${score}`;
         endOverlay.classList.add("visible");
       },
     });
 
     const CALIB_STEPS = [
-      { key: "left", title: "眼神校正 (1/3) — 請看向最左方光點", xPct: 12 },
-      { key: "center", title: "眼神校正 (2/3) — 請看向正中央光點", xPct: 50 },
-      { key: "right", title: "眼神校正 (3/3) — 請看向最右方光點", xPct: 88 },
+      { key: "left", title: "眼神校正 (1/3) — 輕鬆看向左邊光點", xPct: 14 },
+      { key: "center", title: "眼神校正 (2/3) — 看向正中央光點", xPct: 50 },
+      { key: "right", title: "眼神校正 (3/3) — 輕鬆看向右邊光點", xPct: 86 },
     ];
     const calibState = { active: false, stepIndex: 0, stepElapsed: 0, samples: [], results: {}, wasGameRunning: false };
     const SETTLE_SEC = 0.65;
-    const SAMPLE_SEC = 1.05;
+    const SAMPLE_SEC = 1.0;
 
     function median(arr) {
       if (!arr.length) return 0;
@@ -1810,7 +2102,10 @@
     function applyCalibStepUI() {
       const step = CALIB_STEPS[calibState.stepIndex];
       calibTitle.textContent = step.title;
-      calibDesc.textContent = "保持頭部不動，雙眼盯住閃爍光點，系統會自動採樣鎖定";
+      calibDesc.textContent =
+        tracker.mode === "natural"
+          ? "像平常看螢幕一樣自然看向光點（可微微轉頭，不用硬斜眼）"
+          : "頭部盡量保持不動，純靠雙眼注視光點";
       calibTarget.style.left = `${step.xPct}%`;
       calibProgressFill.style.width = "0%";
     }
@@ -1834,7 +2129,11 @@
       calibOverlay.classList.remove("visible");
       if (!cancelled) {
         const ok = tracker.setCalibration(calibState.results.left, calibState.results.center, calibState.results.right);
-        if (!ok) tracker.resetCalibration();
+        if (ok) showToast("✅ 個人眼神範圍已校正完成！");
+        else {
+          tracker.resetCalibration();
+          showToast("移動幅度偏小，已套用預設範圍");
+        }
       }
       if (calibState.wasGameRunning) game.setPaused(false);
       else game.startNewGame();
@@ -1854,7 +2153,7 @@
         calibDesc.textContent = "請將視線移到閃爍光點上...";
         return;
       }
-      calibDesc.textContent = "正在採樣虹膜位置，請持續注視光點...";
+      calibDesc.textContent = "正在鎖定虹膜位置，請持續注視...";
       if (!snap.isBlinking) calibState.samples.push(snap.rawSignal);
 
       if (calibState.stepElapsed >= total) {
@@ -1866,6 +2165,21 @@
         calibState.samples = [];
         if (calibState.stepIndex >= CALIB_STEPS.length) finishCalibration(false);
         else applyCalibStepUI();
+      }
+    }
+
+    function setTrackingMode(newMode, notify = true) {
+      tracker.mode = newMode;
+      modeSelect.value = newMode;
+      chipNatural.classList.toggle("active", newMode === "natural");
+      chipPureEye.classList.toggle("active", newMode !== "natural");
+      tracker.resetCalibration();
+      if (tracker.ready && tracker.faceDetected) {
+        tracker.recenterNow();
+      }
+      if (notify) {
+        const name = newMode === "natural" ? "眼神＋自然視線（超順）" : "純眼球虹膜模式";
+        showToast(`已切換：${name}`);
       }
     }
 
@@ -1881,7 +2195,7 @@
         startOverlay.classList.remove("visible");
         quickLaunchBar.classList.add("hidden");
         btnCalibrate.disabled = false;
-        statusText.textContent = "虹膜追蹤已啟動！";
+        btnRecenter.disabled = false;
         startCalibration(false);
       } catch (err) {
         console.error(err);
@@ -1893,8 +2207,16 @@
 
     btnStartCamera.addEventListener("click", launchExperience);
     btnQuickStart.addEventListener("click", launchExperience);
-    btnCloseStart.addEventListener("click", () => {
-      startOverlay.classList.remove("visible");
+    btnCloseStart.addEventListener("click", () => startOverlay.classList.remove("visible"));
+
+    btnRecenter.addEventListener("click", () => {
+      sound.unlock();
+      if (tracker.recenterNow()) {
+        sound.playCalibTick();
+        showToast("🎯 已以目前視線重新置中！");
+      } else {
+        showToast("⚠️ 尚未偵測到臉部，請面對鏡頭");
+      }
     });
 
     btnCalibrate.addEventListener("click", () => {
@@ -1919,7 +2241,6 @@
       btnSound.textContent = sound.enabled ? "🔊" : "🔇";
     });
 
-    // 設定彈窗：點 ⚙️ 立刻彈出在正中央並暫停遊戲
     btnSettings.addEventListener("click", () => {
       sound.unlock();
       game.setPaused(true);
@@ -1936,21 +2257,24 @@
       }
     });
 
-    modeSelect.addEventListener("change", () => {
-      tracker.mode = modeSelect.value;
-      const labels = { hybrid: "融合模式", iris: "純虹膜", blendshape: "純眼神" };
-      telemetryMode.textContent = labels[tracker.mode] || tracker.mode;
-    });
+    chipNatural.addEventListener("click", () => setTrackingMode("natural", true));
+    chipPureEye.addEventListener("click", () => setTrackingMode("pure_eye", true));
+    modeSelect.addEventListener("change", () => setTrackingMode(modeSelect.value, false));
+
     sensitivityRange.addEventListener("input", () => {
       const val = parseFloat(sensitivityRange.value);
       tracker.sensitivity = val;
       sensitivityVal.textContent = `${val.toFixed(2)}x`;
     });
-    smoothingRange.addEventListener("input", () => {
-      const val = parseFloat(smoothingRange.value);
-      tracker.smoothing = val;
-      smoothingVal.textContent = val.toFixed(2);
+
+    const stabilityLabels = { 1: "極快", 2: "快", 3: "中（推薦）", 4: "穩", 5: "超穩" };
+    stabilityRange.addEventListener("input", () => {
+      const lv = parseInt(stabilityRange.value, 10);
+      tracker.filter.setProfile(lv);
+      stabilityVal.textContent = stabilityLabels[lv] || "中";
     });
+
+    paddleSizeSelect.addEventListener("change", () => game.setPaddleSize(paddleSizeSelect.value));
     speedSelect.addEventListener("change", () => game.setSpeedPreset(speedSelect.value));
     invertToggle.addEventListener("change", () => { tracker.invertX = invertToggle.checked; });
 
@@ -1965,19 +2289,20 @@
           trackingBadge.textContent = "追蹤中";
           trackingBadge.className = "badge badge-ok";
         } else {
-          trackingBadge.textContent = "未偵測到臉部";
+          trackingBadge.textContent = "未偵測臉部";
           trackingBadge.className = "badge badge-warn";
         }
         blinkNotice.classList.toggle("active", snap.faceDetected && snap.isBlinking);
-        telemetryGaze.textContent = snap.gazeX.toFixed(2);
+        telemetryGaze.textContent = `${Math.round(snap.gazeX * 100)}%`;
         telemetryIris.textContent = snap.faceDetected ? snap.rawIrisRatio.toFixed(2) : "--";
+        telemetryState.textContent = snap.isBlinking ? "眨眼鎖定" : snap.faceDetected ? "1-Euro" : "搜尋中";
         gazeIndicator.style.left = `${(snap.gazeX * 100).toFixed(1)}%`;
       }
 
       if (calibState.active) {
         updateCalibration(dt, snap);
       } else if (snap.ready) {
-        game.setEyeGaze(snap.gazeX, snap.faceDetected);
+        game.setEyeGaze(snap.gazeX, snap.faceDetected, snap.rawTargetX);
       }
 
       game.update(dt);

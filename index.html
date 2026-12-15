@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IRIS BREAKER — 眼神控制敲磚塊</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部資訊列 -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>IRIS BREAKER <small>眼神敲磚塊</small></h1>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="label">關卡</span>
+          <span id="levelDisplay" class="value">1</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">分數</span>
+          <span id="scoreDisplay" class="value">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">生命</span>
+          <span id="livesDisplay" class="value">♥♥♥</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnCalibrate" class="btn btn-secondary" disabled>校正眼神</button>
+        <button id="btnSound" class="btn btn-icon" title="切換音效">🔊</button>
+        <button id="btnSettings" class="btn btn-icon" title="控制設定">⚙️</button>
+      </div>
+    </header>
+
+    <!-- 主內容區：遊戲舞台 + 側邊虹膜監視面板 -->
+    <main class="main-layout">
+      <!-- 遊戲畫布區 -->
+      <section class="stage-panel">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="gameCanvas" width="800" height="580"></canvas>
+
+          <!-- 視線即時方向條（緊貼下方，輔助確認瞳孔追蹤位置） -->
+          <div class="gaze-bar-wrap" aria-label="眼神水平追蹤條">
+            <span class="gaze-edge">左</span>
+            <div class="gaze-track">
+              <div id="gazeIndicator" class="gaze-dot" style="left: 50%"></div>
+            </div>
+            <span class="gaze-edge">右</span>
+          </div>
+
+          <!-- 初始啟動／載入遮罩 -->
+          <div id="startOverlay" class="overlay visible">
+            <div class="overlay-card">
+              <div class="eye-badge">👁️</div>
+              <h2>眼神控制敲磚塊</h2>
+              <p class="overlay-desc">
+                木板<strong>只能由你的眼睛（虹膜／視線）左右控制</strong>。<br />
+                開始後移動眼神帶動下方木板，球便會自動向斜上方發射並依物理定律反彈！
+              </p>
+              <ul class="rule-list">
+                <li>🎯 請正對鏡頭，保持臉部光線充足</li>
+                <li>👀 左右轉動眼球控制底部木板（眨眼自動防抖）</li>
+                <li>⚡ 建議啟動後先進行 3 秒快速眼神校正，操控會更精準</li>
+              </ul>
+              <button id="btnStartCamera" class="btn btn-primary btn-lg">啟動相機並開始</button>
+              <p id="statusText" class="status-text">準備就緒，點擊按鈕授權前鏡頭</p>
+            </div>
+          </div>
+
+          <!-- 3 點眼神校正遮罩 -->
+          <div id="calibOverlay" class="overlay">
+            <div id="calibTarget" class="calib-target">
+              <div class="calib-ring"></div>
+              <div class="calib-core"></div>
+            </div>
+            <div class="calib-instruction">
+              <h3 id="calibTitle">眼神校正 (1/3)</h3>
+              <p id="calibDesc">保持頭部不動，雙眼盯住閃爍的光點，然後按「鎖定此點」或等待倒數自動完成</p>
+              <div class="calib-progress-bar">
+                <div id="calibProgressFill" class="calib-progress-fill"></div>
+              </div>
+              <div class="calib-actions">
+                <button id="btnSkipCalib" class="btn btn-secondary">略過校正（使用預設）</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 過關／遊戲結束遮罩 -->
+          <div id="endOverlay" class="overlay">
+            <div class="overlay-card">
+              <h2 id="endTitle">遊戲結束</h2>
+              <p id="endSubtitle" class="overlay-desc">最終分數：0</p>
+              <div class="end-actions">
+                <button id="btnRestart" class="btn btn-primary btn-lg">再玩一次</button>
+                <button id="btnRecalibrateEnd" class="btn btn-secondary">重新校正眼神</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側（行動端下方）：即時虹膜追蹤監控與微調面板 -->
+      <aside class="side-panel">
+        <div class="card camera-card">
+          <div class="card-header">
+            <span>即時虹膜追蹤</span>
+            <span id="trackingBadge" class="badge badge-idle">未啟動</span>
+          </div>
+          <div class="video-box">
+            <!-- iOS Safari 必須加上 playsinline autoplay muted -->
+            <video id="webcamVideo" playsinline autoplay muted></video>
+            <canvas id="eyeOverlayCanvas"></canvas>
+            <div id="blinkNotice" class="blink-notice">眨眼鎖定中</div>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-item">
+              <span>視線值</span>
+              <strong id="telemetryGaze">0.50</strong>
+            </div>
+            <div class="telemetry-item">
+              <span>虹膜訊號</span>
+              <strong id="telemetryIris">--</strong>
+            </div>
+            <div class="telemetry-item">
+              <span>追蹤模式</span>
+              <strong id="telemetryMode">融合模式</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card tips-card">
+          <div class="card-header">
+            <span>操作說明</span>
+          </div>
+          <ol class="tips-list">
+            <li><strong>發球</strong>：球停在木板上時，用眼神左右移動木板超過一定距離，球即往<strong>斜上方</strong>發射。</li>
+            <li><strong>接球</strong>：注視你想讓木板前往的水平位置，木板會即時跟隨你的虹膜方向。</li>
+            <li><strong>物理反彈</strong>：擊中木板不同位置會改變反彈角度，打中所有磚塊即可過關！</li>
+          </ol>
+        </div>
+
+        <!-- 設定面板（桌機常駐於側欄，手機可透過齒輪按鈕收合） -->
+        <div id="settingsCard" class="card settings-card">
+          <div class="card-header">
+            <span>眼控參數微調</span>
+          </div>
+
+          <div class="control-row">
+            <label for="modeSelect">追蹤演算法</label>
+            <select id="modeSelect">
+              <option value="hybrid" selected>虹膜幾何 + 眼神融合（推薦）</option>
+              <option value="iris">純虹膜座標比例</option>
+              <option value="blendshape">純眼神 Blendshape</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <label for="sensitivityRange">
+              靈敏度 <span id="sensitivityVal">1.35x</span>
+            </label>
+            <input id="sensitivityRange" type="range" min="0.6" max="2.5" step="0.05" value="1.35" />
+          </div>
+
+          <div class="control-row">
+            <label for="smoothingRange">
+              防抖平滑度 <span id="smoothingVal">0.28</span>
+            </label>
+            <input id="smoothingRange" type="range" min="0.08" max="0.65" step="0.02" value="0.28" />
+          </div>
+
+          <div class="control-row">
+            <label for="speedSelect">球速難度</label>
+            <select id="speedSelect">
+              <option value="slow">輕鬆（適合初次眼控）</option>
+              <option value="normal" selected>標準</option>
+              <option value="fast">高速挑戰</option>
+            </select>
+          </div>
+
+          <div class="control-row toggle-row">
+            <label for="invertToggle">左右方向反轉</label>
+            <input id="invertToggle" type="checkbox" />
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

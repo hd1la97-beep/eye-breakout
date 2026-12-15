@@ -2,9 +2,586 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>IRIS BREAKER — 眼神控制敲磚塊</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>IRIS BREAKER v2.0 — 眼神控制敲磚塊</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.88);
+      --panel-border: rgba(56, 189, 248, 0.25);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --success: #22c55e;
+      --danger: #f43f5e;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 0%, #101b36 0%, var(--bg) 55%, #04070e 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 頂部資訊列 */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .version-tag {
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-weight: 700;
+    }
+
+    .hud-stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill .label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stat-pill .value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #livesDisplay {
+      color: var(--danger);
+      letter-spacing: 1px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* 按鈕 */
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 9px 14px;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+    }
+
+    .btn-icon {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 8px 11px;
+      font-size: 0.95rem;
+    }
+
+    .btn-lg {
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 1.02rem;
+    }
+
+    /* 快速啟動條（隨時確保畫面上一定有可點的啟動按鈕） */
+    .quick-launch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .quick-launch-bar.hidden {
+      display: none;
+    }
+
+    .quick-launch-bar span {
+      font-size: 0.85rem;
+      color: #e0f2fe;
+    }
+
+    /* 主版面 */
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #040812;
+      border-radius: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      padding-bottom: 8px;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 800 / 580;
+      background: radial-gradient(circle at 50% 30%, #0d172e 0%, #050914 85%);
+    }
+
+    .gaze-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px 4px;
+    }
+
+    .gaze-edge {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .gaze-track {
+      position: relative;
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    .gaze-dot {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, #e0f2fe 0%, var(--accent) 65%);
+      box-shadow: 0 0 12px var(--accent);
+      pointer-events: none;
+    }
+
+    /* 側邊監視面板 */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #f1f5f9;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge-idle { background: rgba(148, 163, 184, 0.22); color: #cbd5e1; }
+    .badge-ok { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
+    .badge-warn { background: rgba(245, 158, 11, 0.24); color: #fbbf24; }
+
+    .video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 220px;
+      background: #020617;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    #webcamVideo,
+    #eyeOverlayCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .blink-notice {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(245, 158, 11, 0.92);
+      color: #0f172a;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      pointer-events: none;
+    }
+
+    .blink-notice.active {
+      opacity: 1;
+    }
+
+    .telemetry-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .telemetry-item {
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .telemetry-item span {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .telemetry-item strong {
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tips-list {
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* 全螢幕獨立彈窗（直接掛在 body 下，永遠不會被畫布裁切！） */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(4, 8, 18, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-overlay.visible {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      margin: auto;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .eye-badge {
+      font-size: 2.2rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-card h2 {
+      font-size: 1.28rem;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .rule-list {
+      list-style: none;
+      text-align: left;
+      background: rgba(2, 6, 23, 0.6);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .status-text {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      min-height: 1.3em;
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* 3 點眼神校正全螢幕遮罩 */
+    .calib-target {
+      position: fixed;
+      top: 42%;
+      left: 50%;
+      width: 58px;
+      height: 58px;
+      transform: translate(-50%, -50%);
+      transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 1002;
+    }
+
+    .calib-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      animation: pulseRing 1.05s ease-out infinite;
+    }
+
+    .calib-core {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 18px var(--accent), 0 0 32px var(--accent);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.55); opacity: 1; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    .calib-instruction {
+      position: fixed;
+      bottom: max(26px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 420px);
+      text-align: center;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      z-index: 1001;
+    }
+
+    .calib-instruction h3 {
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .calib-instruction p {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .calib-progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.95);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .calib-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      transition: width 0.08s linear;
+    }
+
+    /* 設定彈窗表單 */
+    .settings-body {
+      text-align: left;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-row label {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .control-row select {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.9);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+    }
+
+    .control-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .toggle-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+    }
+
+    @media (max-width: 900px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -12,7 +589,7 @@
     <header class="top-bar">
       <div class="brand">
         <span class="brand-dot"></span>
-        <h1>IRIS BREAKER <small>眼神敲磚塊</small></h1>
+        <h1>IRIS BREAKER <span class="version-tag">v2.0</span></h1>
       </div>
 
       <div class="hud-stats">
@@ -31,20 +608,23 @@
       </div>
 
       <div class="top-actions">
-        <button id="btnCalibrate" class="btn btn-secondary" disabled>校正眼神</button>
-        <button id="btnSound" class="btn btn-icon" title="切換音效">🔊</button>
-        <button id="btnSettings" class="btn btn-icon" title="控制設定">⚙️</button>
+        <button id="btnCalibrate" class="btn btn-secondary" type="button" disabled>校正眼神</button>
+        <button id="btnSound" class="btn btn-icon" type="button" title="切換音效">🔊</button>
+        <button id="btnSettings" class="btn btn-icon" type="button" title="控制設定">⚙️ 設定</button>
       </div>
     </header>
 
-    <!-- 主內容區：遊戲舞台 + 側邊虹膜監視面板 -->
-    <main class="main-layout">
-      <!-- 遊戲畫布區 -->
-      <section class="stage-panel">
-        <div class="canvas-wrap" id="canvasWrap">
-          <canvas id="gameCanvas" width="800" height="580"></canvas>
+    <!-- 永遠可見的快速啟動條（啟動前顯示，確保任何裝置都能點到） -->
+    <div id="quickLaunchBar" class="quick-launch-bar">
+      <span>👁️ 尚未開啟前鏡頭眼控</span>
+      <button id="btnQuickStart" class="btn btn-primary" type="button">📷 啟動相機開始</button>
+    </div>
 
-          <!-- 視線即時方向條（緊貼下方，輔助確認瞳孔追蹤位置） -->
+    <!-- 主內容區 -->
+    <main class="main-layout">
+      <section class="stage-panel">
+        <div class="canvas-wrap">
+          <canvas id="gameCanvas" width="800" height="580"></canvas>
           <div class="gaze-bar-wrap" aria-label="眼神水平追蹤條">
             <span class="gaze-edge">左</span>
             <div class="gaze-track">
@@ -52,67 +632,16 @@
             </div>
             <span class="gaze-edge">右</span>
           </div>
-
-          <!-- 初始啟動／載入遮罩 -->
-          <div id="startOverlay" class="overlay visible">
-            <div class="overlay-card">
-              <div class="eye-badge">👁️</div>
-              <h2>眼神控制敲磚塊</h2>
-              <p class="overlay-desc">
-                木板<strong>只能由你的眼睛（虹膜／視線）左右控制</strong>。<br />
-                開始後移動眼神帶動下方木板，球便會自動向斜上方發射並依物理定律反彈！
-              </p>
-              <ul class="rule-list">
-                <li>🎯 請正對鏡頭，保持臉部光線充足</li>
-                <li>👀 左右轉動眼球控制底部木板（眨眼自動防抖）</li>
-                <li>⚡ 建議啟動後先進行 3 秒快速眼神校正，操控會更精準</li>
-              </ul>
-              <button id="btnStartCamera" class="btn btn-primary btn-lg">啟動相機並開始</button>
-              <p id="statusText" class="status-text">準備就緒，點擊按鈕授權前鏡頭</p>
-            </div>
-          </div>
-
-          <!-- 3 點眼神校正遮罩 -->
-          <div id="calibOverlay" class="overlay">
-            <div id="calibTarget" class="calib-target">
-              <div class="calib-ring"></div>
-              <div class="calib-core"></div>
-            </div>
-            <div class="calib-instruction">
-              <h3 id="calibTitle">眼神校正 (1/3)</h3>
-              <p id="calibDesc">保持頭部不動，雙眼盯住閃爍的光點，然後按「鎖定此點」或等待倒數自動完成</p>
-              <div class="calib-progress-bar">
-                <div id="calibProgressFill" class="calib-progress-fill"></div>
-              </div>
-              <div class="calib-actions">
-                <button id="btnSkipCalib" class="btn btn-secondary">略過校正（使用預設）</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 過關／遊戲結束遮罩 -->
-          <div id="endOverlay" class="overlay">
-            <div class="overlay-card">
-              <h2 id="endTitle">遊戲結束</h2>
-              <p id="endSubtitle" class="overlay-desc">最終分數：0</p>
-              <div class="end-actions">
-                <button id="btnRestart" class="btn btn-primary btn-lg">再玩一次</button>
-                <button id="btnRecalibrateEnd" class="btn btn-secondary">重新校正眼神</button>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      <!-- 右側（行動端下方）：即時虹膜追蹤監控與微調面板 -->
       <aside class="side-panel">
-        <div class="card camera-card">
+        <div class="card">
           <div class="card-header">
             <span>即時虹膜追蹤</span>
             <span id="trackingBadge" class="badge badge-idle">未啟動</span>
           </div>
           <div class="video-box">
-            <!-- iOS Safari 必須加上 playsinline webkit-playsinline autoplay muted -->
             <video id="webcamVideo" playsinline webkit-playsinline autoplay muted></video>
             <canvas id="eyeOverlayCanvas"></canvas>
             <div id="blinkNotice" class="blink-notice">眨眼鎖定中</div>
@@ -133,64 +662,1330 @@
           </div>
         </div>
 
-        <div class="card tips-card">
+        <div class="card">
           <div class="card-header">
             <span>操作說明</span>
           </div>
           <ol class="tips-list">
-            <li><strong>發球</strong>：球停在木板上時，用眼神左右移動木板超過一定距離，球即往<strong>斜上方</strong>發射。</li>
-            <li><strong>接球</strong>：注視你想讓木板前往的水平位置，木板會即時跟隨你的虹膜方向。</li>
-            <li><strong>物理反彈</strong>：擊中木板不同位置會改變反彈角度，打中所有磚塊即可過關！</li>
+            <li><strong>發球</strong>：球停在木板上時，用眼神左右移動木板，球即自動往<strong>斜上方</strong>發射。</li>
+            <li><strong>接球</strong>：左右轉動眼球注視目標位置，木板會即時跟隨你的虹膜方向。</li>
+            <li><strong>物理反彈</strong>：撞牆、撞木板與磚塊皆依物理定律反彈，打中磚塊即消失！</li>
           </ol>
-        </div>
-
-        <!-- 設定面板（桌機常駐於側欄，手機預設收合並可透過齒輪按鈕切換） -->
-        <div id="settingsCard" class="card settings-card collapsed-mobile">
-          <div class="card-header">
-            <span>眼控參數微調</span>
-          </div>
-
-          <div class="control-row">
-            <label for="modeSelect">追蹤演算法</label>
-            <select id="modeSelect">
-              <option value="hybrid" selected>虹膜幾何 + 眼神融合（推薦）</option>
-              <option value="iris">純虹膜座標比例</option>
-              <option value="blendshape">純眼神 Blendshape</option>
-            </select>
-          </div>
-
-          <div class="control-row">
-            <label for="sensitivityRange">
-              靈敏度 <span id="sensitivityVal">1.35x</span>
-            </label>
-            <input id="sensitivityRange" type="range" min="0.6" max="2.5" step="0.05" value="1.35" />
-          </div>
-
-          <div class="control-row">
-            <label for="smoothingRange">
-              防抖平滑度 <span id="smoothingVal">0.28</span>
-            </label>
-            <input id="smoothingRange" type="range" min="0.08" max="0.65" step="0.02" value="0.28" />
-          </div>
-
-          <div class="control-row">
-            <label for="speedSelect">球速難度</label>
-            <select id="speedSelect">
-              <option value="slow">輕鬆（適合初次眼控）</option>
-              <option value="normal" selected>標準</option>
-              <option value="fast">高速挑戰</option>
-            </select>
-          </div>
-
-          <div class="control-row toggle-row">
-            <label for="invertToggle">左右方向反轉</label>
-            <input id="invertToggle" type="checkbox" />
-          </div>
         </div>
       </aside>
     </main>
   </div>
 
-  <script type="module" src="main.js"></script>
+  <!-- 1. 全螢幕啟動彈窗 -->
+  <div id="startOverlay" class="modal-overlay visible">
+    <div class="modal-card">
+      <div class="eye-badge">👁️</div>
+      <h2>眼神控制敲磚塊 <span class="version-tag">v2.0</span></h2>
+      <p class="modal-desc">
+        木板<strong>只能由你的眼睛（虹膜／視線）左右控制</strong>。<br />
+        開始後用眼神帶動下方木板，球即往斜上方發射並依物理定律反彈！
+      </p>
+      <ul class="rule-list">
+        <li>🎯 請正對前鏡頭，保持臉部光線充足</li>
+        <li>👀 左右轉動眼球控制底部木板（眨眼自動防抖）</li>
+        <li>⚡ 授權後會進行 3 秒快速眼神校正，操控更精準</li>
+      </ul>
+      <div class="modal-actions">
+        <button id="btnStartCamera" class="btn btn-primary btn-lg" type="button">📷 啟動相機並開始</button>
+        <button id="btnCloseStart" class="btn btn-secondary" type="button">先看畫面（稍後再啟動）</button>
+      </div>
+      <p id="statusText" class="status-text">準備就緒，點擊上方藍色按鈕開啟前鏡頭</p>
+    </div>
+  </div>
+
+  <!-- 2. 全螢幕 3 點眼神校正彈窗 -->
+  <div id="calibOverlay" class="modal-overlay">
+    <div id="calibTarget" class="calib-target">
+      <div class="calib-ring"></div>
+      <div class="calib-core"></div>
+    </div>
+    <div class="calib-instruction">
+      <h3 id="calibTitle">眼神校正 (1/3)</h3>
+      <p id="calibDesc">保持頭部不動，雙眼盯住閃爍光點，系統會自動採樣完成</p>
+      <div class="calib-progress-bar">
+        <div id="calibProgressFill" class="calib-progress-fill"></div>
+      </div>
+      <button id="btnSkipCalib" class="btn btn-secondary" type="button">略過校正（直接開玩）</button>
+    </div>
+  </div>
+
+  <!-- 3. 全螢幕遊戲結束／過關彈窗 -->
+  <div id="endOverlay" class="modal-overlay">
+    <div class="modal-card">
+      <h2 id="endTitle">遊戲結束</h2>
+      <p id="endSubtitle" class="modal-desc">最終分數：0</p>
+      <div class="modal-actions">
+        <button id="btnRestart" class="btn btn-primary btn-lg" type="button">再玩一次</button>
+        <button id="btnRecalibrateEnd" class="btn btn-secondary" type="button">重新校正眼神</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 全螢幕設定彈窗（點 ⚙️ 立刻彈出！） -->
+  <div id="settingsOverlay" class="modal-overlay">
+    <div class="modal-card">
+      <h2>⚙️ 眼控參數設定</h2>
+      <div class="settings-body">
+        <div class="control-row">
+          <label for="modeSelect">追蹤演算法</label>
+          <select id="modeSelect">
+            <option value="hybrid" selected>虹膜幾何 + 眼神融合（推薦）</option>
+            <option value="iris">純虹膜座標比例</option>
+            <option value="blendshape">純眼神 Blendshape</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label for="sensitivityRange">
+            靈敏度 <span id="sensitivityVal">1.35x</span>
+          </label>
+          <input id="sensitivityRange" type="range" min="0.6" max="2.5" step="0.05" value="1.35" />
+        </div>
+
+        <div class="control-row">
+          <label for="smoothingRange">
+            防抖平滑度 <span id="smoothingVal">0.28</span>
+          </label>
+          <input id="smoothingRange" type="range" min="0.08" max="0.65" step="0.02" value="0.28" />
+        </div>
+
+        <div class="control-row">
+          <label for="speedSelect">球速難度</label>
+          <select id="speedSelect">
+            <option value="slow">輕鬆（適合初次眼控）</option>
+            <option value="normal" selected>標準</option>
+            <option value="fast">高速挑戰</option>
+          </select>
+        </div>
+
+        <div class="control-row toggle-row">
+          <label for="invertToggle">左右方向反轉</label>
+          <input id="invertToggle" type="checkbox" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCloseSettings" class="btn btn-primary btn-lg" type="button">完成並返回遊戲</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // ==================== 1. 合成音效引擎 ====================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      setEnabled(flag) {
+        this.enabled = Boolean(flag);
+      }
+
+      _playTone({ freq = 440, endFreq = null, duration = 0.08, type = "sine", gain = 0.14 }) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const amp = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        amp.gain.setValueAtTime(0.0001, now);
+        amp.gain.exponentialRampToValueAtTime(gain, now + 0.008);
+        amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(amp);
+        amp.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      playLaunch() { this._playTone({ freq: 260, endFreq: 680, duration: 0.16, type: "triangle", gain: 0.16 }); }
+      playPaddle() { this._playTone({ freq: 360, endFreq: 520, duration: 0.075, type: "triangle", gain: 0.16 }); }
+      playWall() { this._playTone({ freq: 240, endFreq: 180, duration: 0.055, type: "sine", gain: 0.11 }); }
+      playBrick(combo = 1) {
+        const base = 460 + Math.min(combo, 12) * 45;
+        this._playTone({ freq: base, endFreq: base * 1.25, duration: 0.09, type: "sine", gain: 0.15 });
+      }
+      playLoseLife() { this._playTone({ freq: 280, endFreq: 95, duration: 0.32, type: "sawtooth", gain: 0.14 }); }
+      playLevelClear() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+          setTimeout(() => this._playTone({ freq: n, endFreq: n * 1.03, duration: 0.14, type: "triangle", gain: 0.15 }), idx * 85);
+        });
+      }
+      playCalibTick() { this._playTone({ freq: 740, endFreq: 880, duration: 0.07, type: "sine", gain: 0.12 }); }
+    }
+
+    // ==================== 2. 即時虹膜與眼神追蹤器 ====================
+    const VISION_ESM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.mjs";
+    const VISION_WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm";
+    const FACE_MODEL_URL =
+      "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task";
+
+    const EYE_A_CORNERS = [33, 133];
+    const EYE_B_CORNERS = [362, 263];
+    const IRIS_A_CENTER = 468;
+    const IRIS_A_RING = [469, 470, 471, 472];
+    const IRIS_B_CENTER = 473;
+    const IRIS_B_RING = [474, 475, 476, 477];
+    const EYE_A_CONTOUR = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
+    const EYE_B_CONTOUR = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function distSq(a, b) {
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      return dx * dx + dy * dy;
+    }
+
+    function projectIrisRatio(iris, c1, c2) {
+      const left = c1.x <= c2.x ? c1 : c2;
+      const right = c1.x <= c2.x ? c2 : c1;
+      const vx = right.x - left.x;
+      const vy = right.y - left.y;
+      const lenSq = vx * vx + vy * vy;
+      if (lenSq < 1e-6) return 0.5;
+      return clamp(((iris.x - left.x) * vx + (iris.y - left.y) * vy) / lenSq, 0, 1);
+    }
+
+    class EyeTracker {
+      constructor(videoEl, overlayCanvasEl) {
+        this.video = videoEl;
+        this.canvas = overlayCanvasEl;
+        this.ctx = overlayCanvasEl.getContext("2d");
+
+        this.faceLandmarker = null;
+        this.filesetResolver = null;
+        this.FaceLandmarkerClass = null;
+        this.delegate = "GPU";
+        this.stream = null;
+        this.ready = false;
+        this.lastVideoTime = -1;
+        this.lastTimestampMs = 0;
+        this._switchingToCpu = false;
+
+        this.mode = "hybrid";
+        this.sensitivity = 1.35;
+        this.smoothing = 0.28;
+        this.invertX = false;
+
+        this.calibration = { calibrated: false, left: -0.58, center: 0.0, right: 0.58 };
+        this.faceDetected = false;
+        this.isBlinking = false;
+        this.rawSignal = 0;
+        this.rawIrisRatio = 0.5;
+        this.gazeX = 0.5;
+      }
+
+      async init(onProgress) {
+        // 優先立刻請求相機權限，確保 iOS Safari 在點擊手勢內彈出授權對話框
+        if (onProgress) onProgress("正在請求前鏡頭權限...");
+        await this.startCamera();
+
+        if (onProgress) onProgress("正在載入 MediaPipe 虹膜追蹤引擎...");
+        const visionModule = await import(VISION_ESM_URL);
+        const { FilesetResolver, FaceLandmarker } = visionModule;
+        this.FaceLandmarkerClass = FaceLandmarker;
+
+        this.filesetResolver = await FilesetResolver.forVisionTasks(VISION_WASM_URL);
+        if (onProgress) onProgress("正在下載臉部與虹膜模型（首次約需數秒）...");
+
+        await this._createLandmarker("GPU").catch(async () => {
+          if (onProgress) onProgress("正在切換至高相容 CPU 模式...");
+          await this._createLandmarker("CPU");
+        });
+
+        this.ready = true;
+      }
+
+      async _createLandmarker(delegate) {
+        if (this.faceLandmarker) {
+          try { this.faceLandmarker.close(); } catch {}
+          this.faceLandmarker = null;
+        }
+        this.delegate = delegate;
+        this.faceLandmarker = await this.FaceLandmarkerClass.createFromOptions(this.filesetResolver, {
+          baseOptions: { modelAssetPath: FACE_MODEL_URL, delegate },
+          outputFaceBlendshapes: true,
+          runningMode: "VIDEO",
+          numFaces: 1,
+        });
+      }
+
+      async startCamera() {
+        if (this.stream && this.stream.active) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("此瀏覽器無法開啟相機。請用 iPhone 的「Safari」直接開啟 HTTPS 網址（勿用 LINE/IG 內建瀏覽器）。");
+        }
+
+        this.video.setAttribute("playsinline", "");
+        this.video.setAttribute("webkit-playsinline", "");
+        this.video.muted = true;
+
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false,
+        });
+
+        this.video.srcObject = this.stream;
+        await new Promise((resolve) => {
+          if (this.video.readyState >= 2) resolve();
+          else this.video.onloadedmetadata = () => resolve();
+        });
+        await this.video.play();
+
+        this.canvas.width = this.video.videoWidth || 640;
+        this.canvas.height = this.video.videoHeight || 480;
+      }
+
+      setCalibration(leftVal, centerVal, rightVal) {
+        if (Math.abs(centerVal - leftVal) < 0.04 || Math.abs(rightVal - centerVal) < 0.04) return false;
+        this.calibration = { calibrated: true, left: leftVal, center: centerVal, right: rightVal };
+        return true;
+      }
+
+      resetCalibration() {
+        this.calibration = { calibrated: false, left: -0.58, center: 0.0, right: 0.58 };
+      }
+
+      update(nowMs) {
+        if (!this.ready || !this.faceLandmarker || this.video.readyState < 2) {
+          return this.getSnapshot();
+        }
+        if (this.video.currentTime === this.lastVideoTime) {
+          return this.getSnapshot();
+        }
+        this.lastVideoTime = this.video.currentTime;
+
+        if (this.video.videoWidth > 0 && this.canvas.width !== this.video.videoWidth) {
+          this.canvas.width = this.video.videoWidth;
+          this.canvas.height = this.video.videoHeight;
+        }
+
+        const ts = Math.max(Math.floor(nowMs), this.lastTimestampMs + 1);
+        this.lastTimestampMs = ts;
+
+        let results;
+        try {
+          results = this.faceLandmarker.detectForVideo(this.video, ts);
+        } catch {
+          if (this.delegate === "GPU" && !this._switchingToCpu) {
+            this._switchingToCpu = true;
+            this._createLandmarker("CPU").catch(() => {}).finally(() => { this._switchingToCpu = false; });
+          }
+          return this.getSnapshot();
+        }
+
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        if (!results.faceLandmarks || results.faceLandmarks.length === 0) {
+          this.faceDetected = false;
+          this.isBlinking = false;
+          return this.getSnapshot();
+        }
+
+        const lm = results.faceLandmarks[0];
+        this.faceDetected = true;
+
+        let blinkLeft = 0, blinkRight = 0, lookInLeft = 0, lookOutLeft = 0, lookInRight = 0, lookOutRight = 0;
+        if (results.faceBlendshapes && results.faceBlendshapes.length > 0) {
+          for (const cat of results.faceBlendshapes[0].categories) {
+            if (cat.categoryName === "eyeBlinkLeft") blinkLeft = cat.score;
+            else if (cat.categoryName === "eyeBlinkRight") blinkRight = cat.score;
+            else if (cat.categoryName === "eyeLookInLeft") lookInLeft = cat.score;
+            else if (cat.categoryName === "eyeLookOutLeft") lookOutLeft = cat.score;
+            else if (cat.categoryName === "eyeLookInRight") lookInRight = cat.score;
+            else if (cat.categoryName === "eyeLookOutRight") lookOutRight = cat.score;
+          }
+        }
+
+        this.isBlinking = blinkLeft > 0.52 && blinkRight > 0.52;
+
+        let irisSignal = 0;
+        if (lm.length > 477) {
+          const midA = {
+            x: (lm[EYE_A_CORNERS[0]].x + lm[EYE_A_CORNERS[1]].x) * 0.5,
+            y: (lm[EYE_A_CORNERS[0]].y + lm[EYE_A_CORNERS[1]].y) * 0.5,
+          };
+          const irisA = distSq(lm[IRIS_A_CENTER], midA) <= distSq(lm[IRIS_B_CENTER], midA)
+            ? lm[IRIS_A_CENTER] : lm[IRIS_B_CENTER];
+          const irisB = irisA === lm[IRIS_A_CENTER] ? lm[IRIS_B_CENTER] : lm[IRIS_A_CENTER];
+
+          const ratioA = projectIrisRatio(irisA, lm[EYE_A_CORNERS[0]], lm[EYE_A_CORNERS[1]]);
+          const ratioB = projectIrisRatio(irisB, lm[EYE_B_CORNERS[0]], lm[EYE_B_CORNERS[1]]);
+
+          let avgRatio = (ratioA + ratioB) * 0.5;
+          if (blinkRight > 0.55 && blinkLeft <= 0.55) avgRatio = ratioB;
+          else if (blinkLeft > 0.55 && blinkRight <= 0.55) avgRatio = ratioA;
+
+          this.rawIrisRatio = avgRatio;
+          irisSignal = (0.5 - avgRatio) * 5.2;
+        }
+
+        const lookRightScore = (lookOutRight + lookInLeft) * 0.5;
+        const lookLeftScore = (lookOutLeft + lookInRight) * 0.5;
+        const blendSignal = lookRightScore - lookLeftScore;
+
+        let combinedRaw;
+        if (this.mode === "iris") combinedRaw = irisSignal;
+        else if (this.mode === "blendshape") combinedRaw = blendSignal * 1.45;
+        else combinedRaw = irisSignal * 0.55 + blendSignal * 0.72;
+
+        this._drawEyeOverlay(lm);
+
+        if (!this.isBlinking) {
+          this.rawSignal = combinedRaw;
+          const { left, center, right } = this.calibration;
+          let centeredNorm = 0;
+          const rightSide = (right - center) >= 0 ? combinedRaw >= center : combinedRaw <= center;
+          if (rightSide) {
+            const denom = right - center;
+            centeredNorm = Math.abs(denom) > 1e-4 ? (combinedRaw - center) / denom : 0;
+          } else {
+            const denom = center - left;
+            centeredNorm = Math.abs(denom) > 1e-4 ? (combinedRaw - center) / denom : 0;
+          }
+
+          centeredNorm *= this.sensitivity;
+          if (this.invertX) centeredNorm = -centeredNorm;
+
+          const targetX = clamp(0.5 + centeredNorm * 0.5, 0, 1);
+          const delta = Math.abs(targetX - this.gazeX);
+          const adaptiveAlpha =
+            delta < 0.035 ? this.smoothing * 0.42
+            : delta > 0.14 ? Math.min(0.85, this.smoothing * 2.1)
+            : this.smoothing;
+
+          this.gazeX = this.gazeX + (targetX - this.gazeX) * adaptiveAlpha;
+        }
+
+        return this.getSnapshot();
+      }
+
+      getSnapshot() {
+        return {
+          ready: this.ready,
+          faceDetected: this.faceDetected,
+          isBlinking: this.isBlinking,
+          rawSignal: this.rawSignal,
+          rawIrisRatio: this.rawIrisRatio,
+          gazeX: this.gazeX,
+        };
+      }
+
+      _drawEyeOverlay(lm) {
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        ctx.save();
+        ctx.lineWidth = 1.6;
+
+        const drawLoop = (indices, color) => {
+          ctx.beginPath();
+          indices.forEach((idx, i) => {
+            const p = lm[idx];
+            if (!p) return;
+            if (i === 0) ctx.moveTo(p.x * w, p.y * h);
+            else ctx.lineTo(p.x * w, p.y * h);
+          });
+          ctx.closePath();
+          ctx.strokeStyle = color;
+          ctx.stroke();
+        };
+
+        const contourColor = this.isBlinking ? "rgba(245, 158, 11, 0.85)" : "rgba(56, 189, 248, 0.72)";
+        drawLoop(EYE_A_CONTOUR, contourColor);
+        drawLoop(EYE_B_CONTOUR, contourColor);
+
+        if (lm.length > 477) {
+          const drawIris = (centerIdx, ringIndices) => {
+            const c = lm[centerIdx];
+            if (!c) return;
+            let rSum = 0;
+            ringIndices.forEach((ri) => {
+              const rp = lm[ri];
+              rSum += Math.hypot((rp.x - c.x) * w, (rp.y - c.y) * h);
+            });
+            const radius = Math.max(3, rSum / ringIndices.length);
+            ctx.beginPath();
+            ctx.arc(c.x * w, c.y * h, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = this.isBlinking ? "#f59e0b" : "#a855f7";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(c.x * w, c.y * h, 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fill();
+          };
+          drawIris(IRIS_A_CENTER, IRIS_A_RING);
+          drawIris(IRIS_B_CENTER, IRIS_B_RING);
+        }
+        ctx.restore();
+      }
+    }
+
+    // ==================== 3. 物理敲磚塊遊戲核心 ====================
+    const WALL = 12;
+    const ROW_THEMES = [
+      { fill: "#f43f5e", glow: "rgba(244, 63, 94, 0.55)", points: 60 },
+      { fill: "#fb923c", glow: "rgba(251, 146, 60, 0.55)", points: 50 },
+      { fill: "#facc15", glow: "rgba(250, 204, 21, 0.5)", points: 40 },
+      { fill: "#34d399", glow: "rgba(52, 211, 153, 0.5)", points: 30 },
+      { fill: "#38bdf8", glow: "rgba(56, 189, 248, 0.55)", points: 20 },
+      { fill: "#a855f7", glow: "rgba(168, 85, 247, 0.55)", points: 10 },
+    ];
+    const SPEED_PRESETS = { slow: 330, normal: 430, fast: 540 };
+
+    class BrickBreakerGame {
+      constructor(canvas, soundEngine, callbacks = {}) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.sound = soundEngine;
+        this.callbacks = callbacks;
+        this.width = canvas.width;
+        this.height = canvas.height;
+
+        this.state = "IDLE";
+        this.level = 1;
+        this.score = 0;
+        this.lives = 3;
+        this.combo = 0;
+        this.speedPreset = "normal";
+
+        this.paddle = {
+          width: 150,
+          height: 16,
+          x: (this.width - 150) / 2,
+          y: this.height - 46,
+          vx: 0,
+          targetX: (this.width - 150) / 2,
+        };
+
+        this.ball = {
+          radius: 9,
+          x: this.width / 2,
+          y: this.paddle.y - 9,
+          vx: 0,
+          vy: 0,
+          speed: SPEED_PRESETS.normal,
+          trail: [],
+        };
+
+        this.readyElapsed = 0;
+        this.readyAnchorX = null;
+        this.launchThresholdPx = 38;
+        this.faceTracked = false;
+
+        this.bricks = [];
+        this.particles = [];
+        this.floatingTexts = [];
+
+        this._buildLevel(1);
+        this._syncHud();
+      }
+
+      setSpeedPreset(preset) {
+        if (!SPEED_PRESETS[preset]) return;
+        this.speedPreset = preset;
+        const targetSpeed = this._getLevelSpeed();
+        this.ball.speed = targetSpeed;
+        if (this.state === "PLAYING") {
+          const curMag = Math.hypot(this.ball.vx, this.ball.vy);
+          if (curMag > 1e-4) {
+            this.ball.vx = (this.ball.vx / curMag) * targetSpeed;
+            this.ball.vy = (this.ball.vy / curMag) * targetSpeed;
+          }
+        }
+      }
+
+      _getLevelSpeed() {
+        return (SPEED_PRESETS[this.speedPreset] || SPEED_PRESETS.normal) + (this.level - 1) * 28;
+      }
+
+      startNewGame() {
+        this.level = 1;
+        this.score = 0;
+        this.lives = 3;
+        this.combo = 0;
+        this.particles = [];
+        this.floatingTexts = [];
+        this._buildLevel(1);
+        this._resetBallOnPaddle();
+        this.state = "READY";
+        this._syncHud();
+      }
+
+      setPaused(paused) {
+        if (paused && (this.state === "PLAYING" || this.state === "READY")) {
+          this._stateBeforePause = this.state;
+          this.state = "PAUSED";
+        } else if (!paused && this.state === "PAUSED") {
+          this.state = this._stateBeforePause || "READY";
+          if (this.state === "READY") {
+            this.readyElapsed = 0;
+            this.readyAnchorX = null;
+          }
+        }
+      }
+
+      setEyeGaze(gazeX, faceDetected) {
+        this.faceTracked = faceDetected;
+        if (!faceDetected) return;
+        const minX = WALL + 4;
+        const maxX = this.width - WALL - 4 - this.paddle.width;
+        this.paddle.targetX = clamp(minX + clamp(gazeX, 0, 1) * (maxX - minX), minX, maxX);
+      }
+
+      _buildLevel(levelNum) {
+        this.bricks = [];
+        const cols = 10;
+        const rows = Math.min(6 + (levelNum - 1), 8);
+        const padX = WALL + 18;
+        const topOffset = WALL + 46;
+        const gap = 8;
+        const totalW = this.width - padX * 2;
+        const brickW = (totalW - gap * (cols - 1)) / cols;
+        const brickH = 24;
+
+        for (let r = 0; r < rows; r++) {
+          const theme = ROW_THEMES[r % ROW_THEMES.length];
+          for (let c = 0; c < cols; c++) {
+            if (levelNum === 2 && r === 2 && (c === 4 || c === 5)) continue;
+            if (levelNum >= 3 && (r + c) % 5 === 0 && r > 0 && r < rows - 1) continue;
+            this.bricks.push({
+              x: padX + c * (brickW + gap),
+              y: topOffset + r * (brickH + gap),
+              w: brickW,
+              h: brickH,
+              fill: theme.fill,
+              glow: theme.glow,
+              points: theme.points,
+              alive: true,
+            });
+          }
+        }
+      }
+
+      _resetBallOnPaddle() {
+        this.combo = 0;
+        this.ball.speed = this._getLevelSpeed();
+        this.ball.vx = 0;
+        this.ball.vy = 0;
+        this.ball.trail = [];
+        this.ball.x = this.paddle.x + this.paddle.width * 0.5;
+        this.ball.y = this.paddle.y - this.ball.radius - 0.5;
+        this.readyElapsed = 0;
+        this.readyAnchorX = null;
+      }
+
+      _launchBall(directionSign) {
+        const sign = directionSign >= 0 ? 1 : -1;
+        const angle = (36 * Math.PI) / 180;
+        const speed = this._getLevelSpeed();
+        this.ball.speed = speed;
+        this.ball.vx = Math.sin(angle) * speed * sign;
+        this.ball.vy = -Math.cos(angle) * speed;
+        this.state = "PLAYING";
+        this.sound.playLaunch();
+      }
+
+      update(dtSec) {
+        const dt = Math.min(dtSec, 0.05);
+        const prevPaddleX = this.paddle.x;
+
+        if (this.state === "READY" || this.state === "PLAYING") {
+          const followRate = 1 - Math.exp(-18 * dt);
+          this.paddle.x += (this.paddle.targetX - this.paddle.x) * followRate;
+          const minX = WALL + 4;
+          const maxX = this.width - WALL - 4 - this.paddle.width;
+          this.paddle.x = clamp(this.paddle.x, minX, maxX);
+        }
+        this.paddle.vx = dt > 1e-5 ? (this.paddle.x - prevPaddleX) / dt : 0;
+
+        if (this.state === "READY") {
+          this.ball.x = this.paddle.x + this.paddle.width * 0.5;
+          this.ball.y = this.paddle.y - this.ball.radius - 0.5;
+          if (this.faceTracked) {
+            this.readyElapsed += dt;
+            if (this.readyElapsed >= 0.45) {
+              if (this.readyAnchorX === null) {
+                this.readyAnchorX = this.paddle.x;
+              } else {
+                const moved = this.paddle.x - this.readyAnchorX;
+                if (Math.abs(moved) >= this.launchThresholdPx) {
+                  this._launchBall(moved >= 0 ? 1 : -1);
+                }
+              }
+            }
+          }
+        }
+
+        if (this.state === "PLAYING") {
+          this._stepBallPhysics(dt);
+        }
+
+        this._updateEffects(dt);
+      }
+
+      _stepBallPhysics(dt) {
+        const speed = Math.hypot(this.ball.vx, this.ball.vy);
+        const steps = Math.max(1, Math.ceil((speed * dt) / (this.ball.radius * 0.45)));
+        const subDt = dt / steps;
+
+        for (let s = 0; s < steps; s++) {
+          this.ball.x += this.ball.vx * subDt;
+          this.ball.y += this.ball.vy * subDt;
+
+          if (this.ball.x - this.ball.radius < WALL) {
+            this.ball.x = WALL + this.ball.radius;
+            this.ball.vx = Math.abs(this.ball.vx);
+            this.sound.playWall();
+          } else if (this.ball.x + this.ball.radius > this.width - WALL) {
+            this.ball.x = this.width - WALL - this.ball.radius;
+            this.ball.vx = -Math.abs(this.ball.vx);
+            this.sound.playWall();
+          }
+
+          if (this.ball.y - this.ball.radius < WALL) {
+            this.ball.y = WALL + this.ball.radius;
+            this.ball.vy = Math.abs(this.ball.vy);
+            this.sound.playWall();
+          }
+
+          if (this.ball.y - this.ball.radius > this.height + 12) {
+            this._handleBallLost();
+            return;
+          }
+
+          if (this.ball.vy > 0 && this._checkPaddleCollision()) {
+            this.combo = 0;
+            this.sound.playPaddle();
+          }
+
+          if (this._checkBrickCollision()) {
+            if (this.bricks.every((b) => !b.alive)) {
+              this._handleLevelClear();
+              return;
+            }
+          }
+        }
+
+        this.ball.trail.push({ x: this.ball.x, y: this.ball.y });
+        if (this.ball.trail.length > 14) this.ball.trail.shift();
+      }
+
+      _checkPaddleCollision() {
+        const p = this.paddle;
+        const b = this.ball;
+        const cx = clamp(b.x, p.x, p.x + p.width);
+        const cy = clamp(b.y, p.y, p.y + p.height);
+        const dx = b.x - cx;
+        const dy = b.y - cy;
+        if (dx * dx + dy * dy > b.radius * b.radius) return false;
+
+        b.y = p.y - b.radius - 0.2;
+        const hitOffset = clamp((b.x - (p.x + p.width * 0.5)) / (p.width * 0.5), -1, 1);
+        const paddleSpin = clamp(this.paddle.vx / 900, -0.25, 0.25);
+        const combined = clamp(hitOffset * 0.88 + paddleSpin, -0.96, 0.96);
+        const angle = combined * ((58 * Math.PI) / 180);
+
+        b.vx = Math.sin(angle) * b.speed;
+        b.vy = -Math.cos(angle) * b.speed;
+        this._spawnParticles(b.x, p.y, "#38bdf8", 8);
+        return true;
+      }
+
+      _checkBrickCollision() {
+        const b = this.ball;
+        for (let i = 0; i < this.bricks.length; i++) {
+          const brick = this.bricks[i];
+          if (!brick.alive) continue;
+
+          const cx = clamp(b.x, brick.x, brick.x + brick.w);
+          const cy = clamp(b.y, brick.y, brick.y + brick.h);
+          const dx = b.x - cx;
+          const dy = b.y - cy;
+          const dSq = dx * dx + dy * dy;
+          if (dSq > b.radius * b.radius) continue;
+
+          let nx = 0, ny = 0;
+          const dist = Math.sqrt(dSq);
+          if (dist > 1e-5) {
+            nx = dx / dist;
+            ny = dy / dist;
+            const pen = b.radius - dist + 0.05;
+            b.x += nx * pen;
+            b.y += ny * pen;
+          } else {
+            const ol = Math.abs(b.x - brick.x);
+            const or = Math.abs(brick.x + brick.w - b.x);
+            const ot = Math.abs(b.y - brick.y);
+            const ob = Math.abs(brick.y + brick.h - b.y);
+            const m = Math.min(ol, or, ot, ob);
+            if (m === ol) nx = -1;
+            else if (m === or) nx = 1;
+            else if (m === ot) ny = -1;
+            else ny = 1;
+          }
+
+          const dot = b.vx * nx + b.vy * ny;
+          if (dot < 0) {
+            b.vx -= 2 * dot * nx;
+            b.vy -= 2 * dot * ny;
+          }
+
+          const mag = Math.hypot(b.vx, b.vy) || b.speed;
+          let vxN = b.vx / mag;
+          let vyN = b.vy / mag;
+          if (Math.abs(vyN) < 0.22) {
+            vyN = (vyN >= 0 ? 1 : -1) * 0.22;
+            vxN = (vxN >= 0 ? 1 : -1) * Math.sqrt(1 - vyN * vyN);
+          }
+          b.vx = vxN * b.speed;
+          b.vy = vyN * b.speed;
+
+          brick.alive = false;
+          this.combo += 1;
+          const gained = brick.points * Math.min(this.combo, 5);
+          this.score += gained;
+
+          this._spawnParticles(brick.x + brick.w * 0.5, brick.y + brick.h * 0.5, brick.fill, 14);
+          this.floatingTexts.push({
+            x: brick.x + brick.w * 0.5,
+            y: brick.y + brick.h * 0.5,
+            text: this.combo > 1 ? `+${gained} x${Math.min(this.combo, 5)}` : `+${gained}`,
+            color: brick.fill,
+            alpha: 1,
+            vy: -48,
+          });
+          this.sound.playBrick(this.combo);
+          this._syncHud();
+          return true;
+        }
+        return false;
+      }
+
+      _handleBallLost() {
+        this.lives -= 1;
+        this.sound.playLoseLife();
+        this._syncHud();
+        if (this.lives <= 0) {
+          this.state = "GAMEOVER";
+          if (this.callbacks.onGameOver) this.callbacks.onGameOver({ score: this.score, level: this.level, won: false });
+        } else {
+          this._resetBallOnPaddle();
+          this.state = "READY";
+        }
+      }
+
+      _handleLevelClear() {
+        this.sound.playLevelClear();
+        this.score += 300 * this.level;
+        this.level += 1;
+        this._syncHud();
+        if (this.level > 4) {
+          this.state = "WIN";
+          if (this.callbacks.onGameOver) this.callbacks.onGameOver({ score: this.score, level: this.level - 1, won: true });
+          return;
+        }
+        this._buildLevel(this.level);
+        this._resetBallOnPaddle();
+        this.state = "READY";
+        this.floatingTexts.push({
+          x: this.width * 0.5,
+          y: this.height * 0.5,
+          text: `LEVEL ${this.level}!`,
+          color: "#38bdf8",
+          alpha: 1.4,
+          vy: -32,
+        });
+      }
+
+      _spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 65 + Math.random() * 190;
+          this.particles.push({
+            x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            size: 2.2 + Math.random() * 3.2, color,
+            life: 0.35 + Math.random() * 0.3, maxLife: 0.65,
+          });
+        }
+      }
+
+      _updateEffects(dt) {
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 260 * dt;
+          p.life -= dt;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const t = this.floatingTexts[i];
+          t.y += t.vy * dt;
+          t.alpha -= dt * 1.15;
+          if (t.alpha <= 0) this.floatingTexts.splice(i, 1);
+        }
+      }
+
+      _syncHud() {
+        if (this.callbacks.onHudUpdate) {
+          this.callbacks.onHudUpdate({ level: this.level, score: this.score, lives: this.lives });
+        }
+      }
+
+      render() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.width, this.height);
+        this._drawArena(ctx);
+
+        for (const brick of this.bricks) {
+          if (!brick.alive) continue;
+          ctx.save();
+          ctx.shadowColor = brick.glow;
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = brick.fill;
+          this._roundRect(ctx, brick.x, brick.y, brick.w, brick.h, 6);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+          this._roundRect(ctx, brick.x + 3, brick.y + 2.5, brick.w - 6, 5, 3);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        this._drawPaddle(ctx);
+        this._drawBall(ctx);
+        if (this.state === "READY") this._drawReadyHint(ctx);
+
+        for (const p of this.particles) {
+          ctx.save();
+          ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const t of this.floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = clamp(t.alpha, 0, 1);
+          ctx.fillStyle = t.color;
+          ctx.font = "700 16px -apple-system, 'Noto Sans TC', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(t.text, t.x, t.y);
+          ctx.restore();
+        }
+      }
+
+      _drawArena(ctx) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.05)";
+        ctx.lineWidth = 1;
+        for (let x = WALL; x < this.width - WALL; x += 40) {
+          ctx.beginPath(); ctx.moveTo(x, WALL); ctx.lineTo(x, this.height); ctx.stroke();
+        }
+        for (let y = WALL; y < this.height; y += 40) {
+          ctx.beginPath(); ctx.moveTo(WALL, y); ctx.lineTo(this.width - WALL, y); ctx.stroke();
+        }
+        const wallGrad = ctx.createLinearGradient(0, 0, this.width, 0);
+        wallGrad.addColorStop(0, "#0ea5e9");
+        wallGrad.addColorStop(0.5, "#6366f1");
+        wallGrad.addColorStop(1, "#0ea5e9");
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, this.width, WALL);
+        ctx.fillRect(0, 0, WALL, this.height);
+        ctx.fillRect(this.width - WALL, 0, WALL, this.height);
+
+        ctx.setLineDash([8, 8]);
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.28)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(WALL, this.height - 8);
+        ctx.lineTo(this.width - WALL, this.height - 8);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      _drawPaddle(ctx) {
+        const p = this.paddle;
+        ctx.save();
+        const grad = ctx.createLinearGradient(p.x, p.y, p.x + p.width, p.y);
+        grad.addColorStop(0, "#38bdf8");
+        grad.addColorStop(0.5, "#e0f2fe");
+        grad.addColorStop(1, "#a855f7");
+        ctx.shadowColor = this.faceTracked ? "rgba(56, 189, 248, 0.7)" : "rgba(245, 158, 11, 0.6)";
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = grad;
+        this._roundRect(ctx, p.x, p.y, p.width, p.height, 8);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(p.x + p.width * 0.5, p.y + p.height * 0.5, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      _drawBall(ctx) {
+        const b = this.ball;
+        for (let i = 0; i < b.trail.length; i++) {
+          const pt = b.trail[i];
+          const ratio = (i + 1) / b.trail.length;
+          ctx.save();
+          ctx.globalAlpha = ratio * 0.35;
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, b.radius * ratio * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.shadowColor = "#7dd3fc";
+        ctx.shadowBlur = 14;
+        const grad = ctx.createRadialGradient(b.x - b.radius * 0.3, b.y - b.radius * 0.3, 1, b.x, b.y, b.radius);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.65, "#bae6fd");
+        grad.addColorStop(1, "#0284c7");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      _drawReadyHint(ctx) {
+        const b = this.ball;
+        ctx.save();
+        ctx.textAlign = "center";
+        let progress = 0, dir = 0;
+        if (this.readyAnchorX !== null) {
+          const moved = this.paddle.x - this.readyAnchorX;
+          progress = clamp(Math.abs(moved) / this.launchThresholdPx, 0, 1);
+          dir = moved >= 0 ? 1 : -1;
+        }
+        if (progress > 0.12) {
+          const angle = (36 * Math.PI) / 180;
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(b.x, b.y);
+          ctx.lineTo(b.x + Math.sin(angle) * 64 * dir, b.y - Math.cos(angle) * 64);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        const hintText = this.faceTracked
+          ? "👀 左右轉動眼神帶動木板，球即向斜上方發射！"
+          : "⚠️ 請將臉部對準鏡頭以啟用眼神控制";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        this._roundRect(ctx, this.width * 0.5 - 235, this.height * 0.58 - 22, 470, 40, 10);
+        ctx.fill();
+        ctx.fillStyle = this.faceTracked ? "#e0f2fe" : "#fbbf24";
+        ctx.font = "600 16px -apple-system, 'Noto Sans TC', sans-serif";
+        ctx.fillText(hintText, this.width * 0.5, this.height * 0.58 + 4);
+        ctx.restore();
+      }
+
+      _roundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+    }
+
+    // ==================== 4. 介面綁定與主迴圈 ====================
+    const gameCanvas = document.getElementById("gameCanvas");
+    const webcamVideo = document.getElementById("webcamVideo");
+    const eyeOverlayCanvas = document.getElementById("eyeOverlayCanvas");
+
+    const levelDisplay = document.getElementById("levelDisplay");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const livesDisplay = document.getElementById("livesDisplay");
+    const gazeIndicator = document.getElementById("gazeIndicator");
+
+    const quickLaunchBar = document.getElementById("quickLaunchBar");
+    const startOverlay = document.getElementById("startOverlay");
+    const calibOverlay = document.getElementById("calibOverlay");
+    const endOverlay = document.getElementById("endOverlay");
+    const settingsOverlay = document.getElementById("settingsOverlay");
+
+    const btnStartCamera = document.getElementById("btnStartCamera");
+    const btnQuickStart = document.getElementById("btnQuickStart");
+    const btnCloseStart = document.getElementById("btnCloseStart");
+    const btnCalibrate = document.getElementById("btnCalibrate");
+    const btnSkipCalib = document.getElementById("btnSkipCalib");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnRecalibrateEnd = document.getElementById("btnRecalibrateEnd");
+    const btnSound = document.getElementById("btnSound");
+    const btnSettings = document.getElementById("btnSettings");
+    const btnCloseSettings = document.getElementById("btnCloseSettings");
+
+    const statusText = document.getElementById("statusText");
+    const trackingBadge = document.getElementById("trackingBadge");
+    const blinkNotice = document.getElementById("blinkNotice");
+    const telemetryGaze = document.getElementById("telemetryGaze");
+    const telemetryIris = document.getElementById("telemetryIris");
+    const telemetryMode = document.getElementById("telemetryMode");
+
+    const calibTarget = document.getElementById("calibTarget");
+    const calibTitle = document.getElementById("calibTitle");
+    const calibDesc = document.getElementById("calibDesc");
+    const calibProgressFill = document.getElementById("calibProgressFill");
+
+    const endTitle = document.getElementById("endTitle");
+    const endSubtitle = document.getElementById("endSubtitle");
+
+    const modeSelect = document.getElementById("modeSelect");
+    const sensitivityRange = document.getElementById("sensitivityRange");
+    const sensitivityVal = document.getElementById("sensitivityVal");
+    const smoothingRange = document.getElementById("smoothingRange");
+    const smoothingVal = document.getElementById("smoothingVal");
+    const speedSelect = document.getElementById("speedSelect");
+    const invertToggle = document.getElementById("invertToggle");
+
+    const sound = new SoundEngine();
+    const tracker = new EyeTracker(webcamVideo, eyeOverlayCanvas);
+    const game = new BrickBreakerGame(gameCanvas, sound, {
+      onHudUpdate: ({ level, score, lives }) => {
+        levelDisplay.textContent = String(level);
+        scoreDisplay.textContent = String(score);
+        livesDisplay.textContent = lives > 0 ? "♥".repeat(lives) : "—";
+      },
+      onGameOver: ({ score, level, won }) => {
+        endTitle.textContent = won ? "🎉 恭喜全關卡制霸！" : "遊戲結束";
+        endSubtitle.textContent = won
+          ? `你純靠眼神打通了全部 ${level} 關！最終分數：${score}`
+          : `止步於第 ${level} 關，最終分數：${score}`;
+        endOverlay.classList.add("visible");
+      },
+    });
+
+    const CALIB_STEPS = [
+      { key: "left", title: "眼神校正 (1/3) — 請看向最左方光點", xPct: 12 },
+      { key: "center", title: "眼神校正 (2/3) — 請看向正中央光點", xPct: 50 },
+      { key: "right", title: "眼神校正 (3/3) — 請看向最右方光點", xPct: 88 },
+    ];
+    const calibState = { active: false, stepIndex: 0, stepElapsed: 0, samples: [], results: {}, wasGameRunning: false };
+    const SETTLE_SEC = 0.65;
+    const SAMPLE_SEC = 1.05;
+
+    function median(arr) {
+      if (!arr.length) return 0;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const cut = Math.floor(sorted.length * 0.15);
+      const list = sorted.slice(cut, sorted.length - cut);
+      const use = list.length ? list : sorted;
+      const mid = Math.floor(use.length / 2);
+      return use.length % 2 ? use[mid] : (use[mid - 1] + use[mid]) * 0.5;
+    }
+
+    function applyCalibStepUI() {
+      const step = CALIB_STEPS[calibState.stepIndex];
+      calibTitle.textContent = step.title;
+      calibDesc.textContent = "保持頭部不動，雙眼盯住閃爍光點，系統會自動採樣鎖定";
+      calibTarget.style.left = `${step.xPct}%`;
+      calibProgressFill.style.width = "0%";
+    }
+
+    function startCalibration(resumeExistingGame = false) {
+      if (!tracker.ready) return;
+      calibState.active = true;
+      calibState.stepIndex = 0;
+      calibState.stepElapsed = 0;
+      calibState.samples = [];
+      calibState.results = {};
+      calibState.wasGameRunning = resumeExistingGame;
+      if (resumeExistingGame) game.setPaused(true);
+      endOverlay.classList.remove("visible");
+      calibOverlay.classList.add("visible");
+      applyCalibStepUI();
+    }
+
+    function finishCalibration(cancelled = false) {
+      calibState.active = false;
+      calibOverlay.classList.remove("visible");
+      if (!cancelled) {
+        const ok = tracker.setCalibration(calibState.results.left, calibState.results.center, calibState.results.right);
+        if (!ok) tracker.resetCalibration();
+      }
+      if (calibState.wasGameRunning) game.setPaused(false);
+      else game.startNewGame();
+    }
+
+    function updateCalibration(dt, snap) {
+      if (!calibState.active) return;
+      if (!snap.faceDetected) {
+        calibDesc.textContent = "⚠️ 偵測不到臉部，請對準前鏡頭並保持光線充足";
+        return;
+      }
+      calibState.stepElapsed += dt;
+      const total = SETTLE_SEC + SAMPLE_SEC;
+      calibProgressFill.style.width = `${Math.min(100, (calibState.stepElapsed / total) * 100).toFixed(1)}%`;
+
+      if (calibState.stepElapsed < SETTLE_SEC) {
+        calibDesc.textContent = "請將視線移到閃爍光點上...";
+        return;
+      }
+      calibDesc.textContent = "正在採樣虹膜位置，請持續注視光點...";
+      if (!snap.isBlinking) calibState.samples.push(snap.rawSignal);
+
+      if (calibState.stepElapsed >= total) {
+        const step = CALIB_STEPS[calibState.stepIndex];
+        calibState.results[step.key] = median(calibState.samples);
+        sound.playCalibTick();
+        calibState.stepIndex += 1;
+        calibState.stepElapsed = 0;
+        calibState.samples = [];
+        if (calibState.stepIndex >= CALIB_STEPS.length) finishCalibration(false);
+        else applyCalibStepUI();
+      }
+    }
+
+    async function launchExperience() {
+      sound.unlock();
+      startOverlay.classList.add("visible");
+      btnStartCamera.disabled = true;
+      btnQuickStart.disabled = true;
+      statusText.textContent = "正在啟動前鏡頭...";
+
+      try {
+        await tracker.init((msg) => { statusText.textContent = msg; });
+        startOverlay.classList.remove("visible");
+        quickLaunchBar.classList.add("hidden");
+        btnCalibrate.disabled = false;
+        statusText.textContent = "虹膜追蹤已啟動！";
+        startCalibration(false);
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = `啟動失敗：${err.message || err}`;
+        btnStartCamera.disabled = false;
+        btnQuickStart.disabled = false;
+      }
+    }
+
+    btnStartCamera.addEventListener("click", launchExperience);
+    btnQuickStart.addEventListener("click", launchExperience);
+    btnCloseStart.addEventListener("click", () => {
+      startOverlay.classList.remove("visible");
+    });
+
+    btnCalibrate.addEventListener("click", () => {
+      sound.unlock();
+      startCalibration(game.state === "PLAYING" || game.state === "READY");
+    });
+    btnSkipCalib.addEventListener("click", () => finishCalibration(true));
+
+    btnRestart.addEventListener("click", () => {
+      sound.unlock();
+      endOverlay.classList.remove("visible");
+      game.startNewGame();
+    });
+    btnRecalibrateEnd.addEventListener("click", () => {
+      sound.unlock();
+      startCalibration(false);
+    });
+
+    btnSound.addEventListener("click", () => {
+      sound.unlock();
+      sound.setEnabled(!sound.enabled);
+      btnSound.textContent = sound.enabled ? "🔊" : "🔇";
+    });
+
+    // 設定彈窗：點 ⚙️ 立刻彈出在正中央並暫停遊戲
+    btnSettings.addEventListener("click", () => {
+      sound.unlock();
+      game.setPaused(true);
+      settingsOverlay.classList.add("visible");
+    });
+    btnCloseSettings.addEventListener("click", () => {
+      settingsOverlay.classList.remove("visible");
+      game.setPaused(false);
+    });
+    settingsOverlay.addEventListener("click", (e) => {
+      if (e.target === settingsOverlay) {
+        settingsOverlay.classList.remove("visible");
+        game.setPaused(false);
+      }
+    });
+
+    modeSelect.addEventListener("change", () => {
+      tracker.mode = modeSelect.value;
+      const labels = { hybrid: "融合模式", iris: "純虹膜", blendshape: "純眼神" };
+      telemetryMode.textContent = labels[tracker.mode] || tracker.mode;
+    });
+    sensitivityRange.addEventListener("input", () => {
+      const val = parseFloat(sensitivityRange.value);
+      tracker.sensitivity = val;
+      sensitivityVal.textContent = `${val.toFixed(2)}x`;
+    });
+    smoothingRange.addEventListener("input", () => {
+      const val = parseFloat(smoothingRange.value);
+      tracker.smoothing = val;
+      smoothingVal.textContent = val.toFixed(2);
+    });
+    speedSelect.addEventListener("change", () => game.setSpeedPreset(speedSelect.value));
+    invertToggle.addEventListener("change", () => { tracker.invertX = invertToggle.checked; });
+
+    let lastFrameTime = performance.now();
+    function tick(now) {
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+
+      const snap = tracker.update(now);
+      if (snap.ready) {
+        if (snap.faceDetected) {
+          trackingBadge.textContent = "追蹤中";
+          trackingBadge.className = "badge badge-ok";
+        } else {
+          trackingBadge.textContent = "未偵測到臉部";
+          trackingBadge.className = "badge badge-warn";
+        }
+        blinkNotice.classList.toggle("active", snap.faceDetected && snap.isBlinking);
+        telemetryGaze.textContent = snap.gazeX.toFixed(2);
+        telemetryIris.textContent = snap.faceDetected ? snap.rawIrisRatio.toFixed(2) : "--";
+        gazeIndicator.style.left = `${(snap.gazeX * 100).toFixed(1)}%`;
+      }
+
+      if (calibState.active) {
+        updateCalibration(dt, snap);
+      } else if (snap.ready) {
+        game.setEyeGaze(snap.gazeX, snap.faceDetected);
+      }
+
+      game.update(dt);
+      game.render();
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  </script>
 </body>
 </html>

@@ -112,8 +112,8 @@
             <span id="trackingBadge" class="badge badge-idle">未啟動</span>
           </div>
           <div class="video-box">
-            <!-- iOS Safari 必須加上 playsinline autoplay muted -->
-            <video id="webcamVideo" playsinline autoplay muted></video>
+            <!-- iOS Safari 必須加上 playsinline webkit-playsinline autoplay muted -->
+            <video id="webcamVideo" playsinline webkit-playsinline autoplay muted></video>
             <canvas id="eyeOverlayCanvas"></canvas>
             <div id="blinkNotice" class="blink-notice">眨眼鎖定中</div>
           </div>
@@ -144,8 +144,8 @@
           </ol>
         </div>
 
-        <!-- 設定面板（桌機常駐於側欄，手機可透過齒輪按鈕收合） -->
-        <div id="settingsCard" class="card settings-card">
+        <!-- 設定面板（桌機常駐於側欄，手機預設收合並可透過齒輪按鈕切換） -->
+        <div id="settingsCard" class="card settings-card collapsed-mobile">
           <div class="card-header">
             <span>眼控參數微調</span>
           </div>

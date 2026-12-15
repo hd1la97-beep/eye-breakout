@@ -44,9 +44,14 @@ export class EyeTracker {
     this.ctx = overlayCanvasEl.getContext("2d");
 
     this.faceLandmarker = null;
+    this.filesetResolver = null;
+    this.FaceLandmarkerClass = null;
+    this.delegate = "GPU";
     this.stream = null;
     this.ready = false;
     this.lastVideoTime = -1;
+    this.lastTimestampMs = 0;
+    this._switchingToCpu = false;
 
     // 追蹤參數
     this.mode = "hybrid"; // 'hybrid' | 'iris' | 'blendshape'
@@ -72,49 +77,60 @@ export class EyeTracker {
   }
 
   async init(onProgress) {
-    if (onProgress) onProgress("正在載入 MediaPipe 虹膜追蹤引擎...");
+    // 1. 優先於點擊事件當下立刻請求前鏡頭權限（避免 iOS Safari 等待下載模型後手勢過期）
+    if (onProgress) onProgress("正在請求前鏡頭權限...");
+    await this.startCamera();
 
+    if (onProgress) onProgress("正在載入 MediaPipe 虹膜追蹤引擎...");
     const visionModule = await import(VISION_ESM_URL);
     const { FilesetResolver, FaceLandmarker } = visionModule;
+    this.FaceLandmarkerClass = FaceLandmarker;
 
-    const filesetResolver = await FilesetResolver.forVisionTasks(VISION_WASM_URL);
+    this.filesetResolver = await FilesetResolver.forVisionTasks(VISION_WASM_URL);
 
     if (onProgress) onProgress("正在下載臉部與虹膜模型（首次約需數秒）...");
 
-    // 優先使用 GPU 加速，若裝置不支援（如部分瀏覽器或舊機型）自動降級至 CPU
-    try {
-      this.faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
-        baseOptions: {
-          modelAssetPath: FACE_MODEL_URL,
-          delegate: "GPU",
-        },
-        outputFaceBlendshapes: true,
-        runningMode: "VIDEO",
-        numFaces: 1,
-      });
-    } catch {
-      this.faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
-        baseOptions: {
-          modelAssetPath: FACE_MODEL_URL,
-          delegate: "CPU",
-        },
-        outputFaceBlendshapes: true,
-        runningMode: "VIDEO",
-        numFaces: 1,
-      });
-    }
+    // iOS Safari 的 WebGL2 資源限制較嚴格，優先測試 GPU，失敗則自動降級至穩定的 CPU 模式
+    await this._createLandmarker("GPU").catch(async () => {
+      if (onProgress) onProgress("切換至高相容 CPU 模式中...");
+      await this._createLandmarker("CPU");
+    });
 
-    if (onProgress) onProgress("正在請求前鏡頭權限...");
-    await this.startCamera();
     this.ready = true;
   }
 
+  async _createLandmarker(delegate) {
+    if (this.faceLandmarker) {
+      try {
+        this.faceLandmarker.close();
+      } catch {
+        // ignore
+      }
+      this.faceLandmarker = null;
+    }
+    this.delegate = delegate;
+    this.faceLandmarker = await this.FaceLandmarkerClass.createFromOptions(this.filesetResolver, {
+      baseOptions: {
+        modelAssetPath: FACE_MODEL_URL,
+        delegate,
+      },
+      outputFaceBlendshapes: true,
+      runningMode: "VIDEO",
+      numFaces: 1,
+    });
+  }
+
   async startCamera() {
+    if (this.stream && this.stream.active) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       throw new Error(
-        "此瀏覽器環境無法存取相機。若使用手機或區網連線，請改用 HTTPS 或在電腦上透過 localhost 開啟。"
+        "此瀏覽器環境無法存取相機。若使用 iPhone 請確認使用 Safari 開啟 HTTPS 網址。"
       );
     }
+
+    this.video.setAttribute("playsinline", "");
+    this.video.setAttribute("webkit-playsinline", "");
+    this.video.muted = true;
 
     this.stream = await navigator.mediaDevices.getUserMedia({
       video: {
@@ -175,7 +191,30 @@ export class EyeTracker {
     }
     this.lastVideoTime = this.video.currentTime;
 
-    const results = this.faceLandmarker.detectForVideo(this.video, nowMs);
+    if (this.video.videoWidth > 0 && this.canvas.width !== this.video.videoWidth) {
+      this.canvas.width = this.video.videoWidth;
+      this.canvas.height = this.video.videoHeight;
+    }
+
+    // 確保傳入 MediaPipe 的時間戳嚴格遞增（防止 Safari 拋錯）
+    const ts = Math.max(Math.floor(nowMs), this.lastTimestampMs + 1);
+    this.lastTimestampMs = ts;
+
+    let results;
+    try {
+      results = this.faceLandmarker.detectForVideo(this.video, ts);
+    } catch (err) {
+      // 若 iOS GPU WebGL 推論於執行期失敗，自動切換至 CPU delegate
+      if (this.delegate === "GPU" && !this._switchingToCpu) {
+        this._switchingToCpu = true;
+        this._createLandmarker("CPU")
+          .catch(() => {})
+          .finally(() => {
+            this._switchingToCpu = false;
+          });
+      }
+      return this.getSnapshot();
+    }
     this._clearOverlay();
 
     if (!results.faceLandmarks || results.faceLandmarks.length === 0) {
